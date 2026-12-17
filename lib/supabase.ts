@@ -4,6 +4,9 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+// True when the browser bundle was built with the public Supabase settings.
+export const isSupabaseBrowserConfigured = Boolean(url && anonKey);
+
 function placeholder(label: string): SupabaseClient {
   return new Proxy({} as SupabaseClient, {
     get() {

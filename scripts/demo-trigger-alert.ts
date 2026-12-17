@@ -27,7 +27,7 @@ async function fireAlert() {
   // fine without it. (Proven insert shape from the realtime verification.)
   const { data, error } = await supabaseAdmin
     .from("alerts")
-    .insert({ severity: "critical", status: "pending" })
+    .insert({ severity: "critical", status: "pending", is_demo: true })
     .select("id");
   if (error) throw error;
   const id = data![0].id as string;

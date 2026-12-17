@@ -20,12 +20,13 @@ import {
   sendText,
   sendAudio
 } from "@/lib/whatsapp";
+import { claimMessage } from "@/lib/idempotency";
 import type { ChildProfile, CxrSignal } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN!;
+const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN ?? "";
 
 const GREETING_BANGLA =
   "Assalamu alaikum! Ami Baby Pulmo. Apnar shishur cough-er 30 second voice record-kore amake pathan. Ami 10 second-er moddhe bole debo ki problem ache. (Disclaimer: Ei tothyo doctor-er bikolpo noy. Joruri obostha-ye 999 kol korun.)";
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
   const mode = params.get("hub.mode");
   const token = params.get("hub.verify_token");
   const challenge = params.get("hub.challenge");
-  if (mode === "subscribe" && token === VERIFY_TOKEN && challenge) {
+  if (mode === "subscribe" && VERIFY_TOKEN && token === VERIFY_TOKEN && challenge) {
     return new NextResponse(challenge, { status: 200 });
   }
   return new NextResponse("forbidden", { status: 403 });
@@ -72,6 +73,10 @@ export async function POST(req: NextRequest) {
 
   const msg = messages[0];
   const from = msg.from;
+  // Meta retries deliveries; process each message id once.
+  if (!(await claimMessage(msg.id))) {
+    return new NextResponse("ok", { status: 200 });
+  }
   const caregiverId = await upsertCaregiver(from);
 
   // Greeting / non-audio fallback. Onboarding flow:
@@ -351,7 +356,7 @@ export async function POST(req: NextRequest) {
 }
 
 async function upsertCaregiver(whatsappNumber: string): Promise<string> {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("caregivers")
     .upsert(
       { whatsapp_number: whatsappNumber },
@@ -359,7 +364,8 @@ async function upsertCaregiver(whatsappNumber: string): Promise<string> {
     )
     .select("id")
     .single();
-  return data!.id;
+  if (error || !data) throw new Error(`caregiver upsert failed: ${error?.message ?? "no row"}`);
+  return data.id;
 }
 
 // Persist a caregiver-reported child age (years) into the caregivers row

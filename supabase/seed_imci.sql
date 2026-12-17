@@ -8,6 +8,8 @@
 -- scripts/build-contextual-chunks.ts and is concatenated with the chunk body
 -- before embedding — the same approach Anthropic published in their
 -- Contextual Retrieval blog (2024-09).
+set search_path = public, extensions;
+
 alter table imci_chunks add column if not exists context text;
 
 -- Hybrid Search: full-text keyword index alongside vector similarity.
@@ -35,6 +37,7 @@ returns table (
 )
 language sql
 stable
+set search_path = public, extensions
 as $$
   select
     imci_chunks.id,
@@ -71,6 +74,7 @@ returns table (
 )
 language sql
 stable
+set search_path = public, extensions
 as $$
   with vec as (
     select c.id, 1 - (c.embedding <=> query_embedding) as vec_similarity, 0::float as ts_rank

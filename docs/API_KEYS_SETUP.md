@@ -151,16 +151,16 @@ Per `CLAUDE.md`: used **only** during IMCI ingest for `text-embedding-3-large`. 
 
 ---
 
-## 6. Anthropic (one-shot ingest only)
+## 6. OpenRouter (all LLM calls, free models)
 
-**Secret:** `ANTHROPIC_API_KEY`
+**Secret:** `OPENROUTER_API_KEY` (optional `OPENROUTER_MODEL`)
 
-Per `CLAUDE.md`: build-time only, for Claude Haiku contextual chunking in `scripts/build-contextual-chunks.ts`. **Zero runtime use.**
+Used by `lib/llm.ts` for the ARCHITECTURE.md §3 carve-outs only: the CHW investigation agent, the build-time eval graph and the one-shot ingest scripts. **Never the caregiver path.** Defaults to free models with automatic fallback.
 
-1. https://console.anthropic.com → Sign in.
-2. **Settings → API Keys → Create Key** → name `babypulmo-ingest` → workspace `Baby Pulmo`.
-3. Copy → `ANTHROPIC_API_KEY` (shown once).
-4. **Plans & Billing** → buy credits; cap monthly spend.
+1. https://openrouter.ai → Sign in → **Keys → Create key** → name `babypulmo`.
+2. Copy → `OPENROUTER_API_KEY` (shown once). Set a credit limit of $0 on the key so it can only use free models.
+3. Free models can be rate-limited at busy times; `lib/llm.ts` retries and falls back across models.
+4. **Privacy:** free-model providers may log prompts. Keep real patient data out of LLM prompts unless you switch to a paid model with a no-logging policy (OpenRouter → Settings → Privacy).
 
 ---
 
@@ -220,7 +220,7 @@ Should show all of:
 - [ ] CLASSIFIER_ENDPOINT
 - [ ] CLASSIFIER_API_KEY
 - [ ] OPENAI_API_KEY
-- [ ] ANTHROPIC_API_KEY
+- [ ] OPENROUTER_API_KEY
 - [ ] STOCK_BANGLA_JSON
 - [ ] SEVERITY_RULES_JSON
 - [ ] CXR_ENDPOINT

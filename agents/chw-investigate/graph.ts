@@ -21,7 +21,7 @@
 // → summarize: "12 cases match. 4 of them ..."
 
 import { StateGraph, END, START } from "@langchain/langgraph";
-import { ChatAnthropic } from "@langchain/anthropic";
+import { chat, llmConfigured } from "../../lib/llm";
 
 interface InvestigateState {
   question: string;
@@ -31,9 +31,6 @@ interface InvestigateState {
   summary?: string;
 }
 
-const llm = process.env.ANTHROPIC_API_KEY
-  ? new ChatAnthropic({ model: "claude-haiku-4-5-20251001", temperature: 0.1 })
-  : null;
 
 async function parseQuestion(_: InvestigateState): Promise<Partial<InvestigateState>> {
   // No-op in the scaffold; production version extracts (district, time_window,
@@ -82,12 +79,12 @@ async function queryImci(state: InvestigateState): Promise<Partial<InvestigateSt
 }
 
 async function summarize(state: InvestigateState): Promise<Partial<InvestigateState>> {
-  if (!llm) {
+  if (!llmConfigured()) {
     return {
-      summary: `Scaffold mode — found ${state.sqlResult?.length ?? 0} matching cases. Set ANTHROPIC_API_KEY for full summary.`
+      summary: `Scaffold mode — found ${state.sqlResult?.length ?? 0} matching cases. Set OPENROUTER_API_KEY for full summary.`
     };
   }
-  const out = await llm.invoke([
+  const summary = await chat([
     {
       role: "system",
       content:
@@ -97,8 +94,8 @@ async function summarize(state: InvestigateState): Promise<Partial<InvestigateSt
       role: "user",
       content: `Question: ${state.question}\n\nSQL result (${state.sqlResult?.length ?? 0} rows): ${JSON.stringify(state.sqlResult)}\n\nIMCI context: ${state.imciContext}`
     }
-  ]);
-  return { summary: typeof out.content === "string" ? out.content : JSON.stringify(out.content) };
+  ], { temperature: 0.1 });
+  return { summary };
 }
 
 const graph = new StateGraph<InvestigateState>({

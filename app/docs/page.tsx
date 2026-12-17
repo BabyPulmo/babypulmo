@@ -30,11 +30,12 @@ async function readMd(...rel: string[]): Promise<string> {
 }
 
 export default async function DocsPage() {
-  const [architecture, costs, accuracy, summary] = await Promise.all([
+  // Only files inside the repo: the production image copies these three
+  // (deploy/Dockerfile.web). Files outside babypulmo/ never reach the server.
+  const [architecture, costs, summary] = await Promise.all([
     readMd("ARCHITECTURE.md"),
     readMd("COSTS.md"),
-    readMd("..", "submission", "accuracy.md").catch(() => readMd("submission", "accuracy.md")),
-    readMd("..", "submission", "summary.md").catch(() => readMd("submission", "summary.md"))
+    readMd("README.md")
   ]);
 
   return (
@@ -42,13 +43,12 @@ export default async function DocsPage() {
       <header className="border-b pb-6">
         <h1 className="text-3xl font-bold">Baby Pulmo — Live Docs</h1>
         <p className="mt-2 text-zinc-600">
-          Architecture, costs, realistic accuracy expectations, and live audit-log analytics for
-          judges, partners, and investors.
+          Overview, architecture, costs, and live audit-log analytics for partners and
+          investors.
         </p>
         <nav className="mt-4 flex flex-wrap gap-4 text-sm">
           <a href="#summary" className="text-emerald-600 underline">Summary</a>
           <a href="#architecture" className="text-emerald-600 underline">Architecture</a>
-          <a href="#accuracy" className="text-emerald-600 underline">Accuracy</a>
           <a href="#costs" className="text-emerald-600 underline">Costs</a>
           <a href="#analytics" className="text-emerald-600 underline">Live analytics</a>
           <a href="#team" className="text-emerald-600 underline">Team</a>
@@ -61,10 +61,6 @@ export default async function DocsPage() {
 
       <Section id="architecture" title="Architecture">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{architecture}</ReactMarkdown>
-      </Section>
-
-      <Section id="accuracy" title="Accuracy expectations">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{accuracy}</ReactMarkdown>
       </Section>
 
       <Section id="costs" title="Costs">

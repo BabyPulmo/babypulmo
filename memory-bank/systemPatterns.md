@@ -14,7 +14,7 @@
 ## §3 carve-out — where LLMs ARE allowed
 
 1. Build-time (Claude Code, LangGraph eval `agents/langgraph-eval/`, AI-DLC frameworks).
-2. One-shot ingest (`scripts/build-contextual-chunks.ts` Claude Haiku context prefixes; OpenAI embeddings; `lib/whisper.ts` for caregiver onboarding age).
+2. One-shot ingest (`scripts/build-contextual-chunks.ts` OpenRouter free-model context prefixes (`lib/llm.ts`); OpenAI embeddings; `lib/whisper.ts` for caregiver onboarding age).
 3. CHW-side investigation (`agents/chw-investigate/`, `app/chw/investigate/page.tsx`; `chw-mobile/` runs Qwen2.5-1.5B-q4_K_M via Ollama for offline triage).
 4. Partner MCP exposure (`mcp/classifier-server/`, `mcp/imci-rag-server/`, `mcp/chw-routing-server/`).
 5. Federated learning (`federated/flower-server.py` + `federated/hospital-client.py` — gradient deltas only, raw audio never leaves the partner hospital).

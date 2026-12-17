@@ -12,6 +12,12 @@ RUN pnpm install --frozen-lockfile
 FROM node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# NEXT_PUBLIC_* values are inlined into the browser bundle at build time, so
+# they must be present here (runtime env_file is too late for client code).
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
 RUN corepack enable
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -28,6 +34,8 @@ RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
+# Markdown rendered by /docs (app/docs/page.tsx reads it at request time).
+COPY --from=builder /app/ARCHITECTURE.md /app/COSTS.md /app/README.md ./
 
 # Standalone output puts the trace-only deps and server.js in one folder
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./

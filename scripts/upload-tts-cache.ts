@@ -7,7 +7,7 @@ import path from "node:path";
 import { supabaseAdmin } from "../lib/supabase";
 
 const [manifestPath, dir] = process.argv.slice(2);
-const bucket = process.env.TTS_CACHE_BUCKET ?? "recordings";
+const bucket = process.env.TTS_CACHE_BUCKET || "recordings";
 const entries: { key: string; hash: string }[] = JSON.parse(readFileSync(manifestPath, "utf8"));
 
 let uploaded = 0;
