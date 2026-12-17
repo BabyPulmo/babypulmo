@@ -21,6 +21,11 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.web
+      # Inlined into the browser bundle. Supplied by the CI job environment
+      # (.github/workflows/deploy.yml), which docker compose inherits.
+      args:
+        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-}
+        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
     image: babypulmo-web:latest
     container_name: babypulmo-web
     restart: unless-stopped
@@ -30,7 +35,9 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - HOSTNAME=0.0.0.0
-      - CLASSIFIER_ENDPOINT=http://classifier:8000/predict
+      # CLASSIFIER_ENDPOINT comes from .env.production. Do not hard-code the
+      # phase2 container here: when it is not running, every request waited on
+      # a dead host before falling back.
     ports:
       # Bind to loopback only — host nginx (and nothing else) can reach this.
       # Host port 3000 is taken by fintant-backend on this shared VPS;

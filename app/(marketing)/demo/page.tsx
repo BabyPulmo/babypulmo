@@ -91,8 +91,10 @@ export default function DemoPage() {
 
                   {result.simulated && (
                     <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                      ⚠ Simulated classifier ({result.modelVersion}) — the disease model is in
-                      training. Everything below is real.
+                      ⚠ Simulated diagnosis ({result.modelVersion}). The disease model is still in
+                      training, so the class above is randomly generated. The breathing rate,
+                      severity rules and Bangla guidance below are the real engine, applied to that
+                      simulated class. This is not a medical result.
                     </p>
                   )}
 
@@ -133,10 +135,16 @@ export default function DemoPage() {
                   </div>
                 </div>
 
-                {result.mustEscalate && (
+                {result.mustEscalate && result.escalatedTo && (
                   <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                    🚨 Severe case — escalated to {result.escalatedTo ?? "nearest CHW"}. Check the{" "}
-                    <a href="/chw" className="font-semibold underline">CHW dashboard</a> — it appears live.
+                    🚨 Severe case: a demo alert was sent to {result.escalatedTo}. Check the{" "}
+                    <a href="/chw" className="font-semibold underline">CHW dashboard</a>, where it appears live.
+                  </div>
+                )}
+                {result.mustEscalate && !result.escalatedTo && (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                    This result would be escalated to a health worker, but the demo alert could not
+                    be saved right now.
                   </div>
                 )}
 

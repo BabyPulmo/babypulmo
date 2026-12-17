@@ -41,7 +41,10 @@ function remapProbs(probs: Record<string, number> | undefined): Record<CoughClas
 }
 
 export async function classifyCough(audioUrl: string): Promise<ClassificationResult> {
-  if (!ENDPOINT) return mockClassify();
+  // No silent mock: callers decide what to do when no model is deployed. The
+  // WhatsApp webhook then sends the honest "screening unavailable" notice and
+  // /demo uses the clearly labelled simulateClassification().
+  if (!ENDPOINT) throw new Error("No classifier deployed (CLASSIFIER_ENDPOINT is not set)");
 
   const start = Date.now();
   const res = await fetch(ENDPOINT, {
@@ -106,9 +109,8 @@ export function simulateClassification(): ClassificationResult {
   };
 }
 
-// Demo fallback used until the Colab-trained model is deployed.
-// Returns deterministic mock output for testing the pipeline without a live endpoint.
-function mockClassify(): ClassificationResult {
+// Deterministic fixture for local pipeline tests only; never used at runtime.
+export function mockClassify(): ClassificationResult {
   const classProbs: Record<CoughClass, number> = {
     pneumonia: 0.71,
     bronchiolitis: 0.12,

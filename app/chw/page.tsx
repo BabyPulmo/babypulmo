@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { supabaseAnon } from "@/lib/supabase";
+import { supabaseAnon, isSupabaseBrowserConfigured } from "@/lib/supabase";
 import { KpiTile } from "@/components/KpiTile";
 import { AlertRow } from "@/components/AlertRow";
 
@@ -42,14 +42,21 @@ function timeAgo(iso: string): string {
 export default function ChwDashboard() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isSupabaseBrowserConfigured) {
+      setLoadError("The alert feed is not configured on this deployment.");
+      setLoading(false);
+      return;
+    }
     const load = async () => {
-      const { data } = await supabaseAnon
+      const { data, error } = await supabaseAnon
         .from("alerts")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(50);
+      if (error) setLoadError("Could not load alerts right now.");
       setAlerts((data as Alert[]) ?? []);
       setLoading(false);
     };
@@ -134,11 +141,20 @@ export default function ChwDashboard() {
           <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-pulmo-deep">Recent Alerts</h2>
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                Demo data
+              </span>
             </div>
 
             {loading && <p className="mt-4 text-sm text-slate-500">Loading alerts…</p>}
 
-            {!loading && alerts.length === 0 && (
+            {loadError && (
+              <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                {loadError}
+              </p>
+            )}
+
+            {!loading && !loadError && alerts.length === 0 && (
               <p className="mt-4 rounded-lg border border-dashed border-slate-200 bg-pulmo-surface p-6 text-center text-sm text-slate-500">
                 No alerts yet. A cough recording to the Baby Pulmo WhatsApp number triggers one.
               </p>

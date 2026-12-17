@@ -6,6 +6,7 @@ import { retrieveImci } from "@/lib/rag";
 import { findNearestChw } from "@/lib/escalation";
 import { audit } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase";
+import { rateLimit } from "@/lib/rate-limit";
 import type { ChildProfile, ClassificationResult } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -28,6 +29,8 @@ interface DemoRequest {
 const SIMULATED = !process.env.CLASSIFIER_ENDPOINT;
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "demo-classify", 10, 60_000);
+  if (limited) return limited;
   try {
     const body = (await req.json()) as DemoRequest;
     const profile: ChildProfile = {
@@ -50,11 +53,11 @@ export async function POST(req: NextRequest) {
         const ext = (body.audioMimeType ?? "audio/webm").includes("ogg") ? "ogg" : "webm";
         const path = `demo/${Date.now()}-${Math.floor(performance.now())}.${ext}`;
         const up = await supabaseAdmin.storage
-          .from(process.env.TTS_CACHE_BUCKET ?? "recordings")
+          .from(process.env.TTS_CACHE_BUCKET || "recordings")
           .upload(path, buf, { contentType: body.audioMimeType ?? "audio/webm", upsert: true });
         if (!up.error) {
           const { data: signed } = await supabaseAdmin.storage
-            .from(process.env.TTS_CACHE_BUCKET ?? "recordings")
+            .from(process.env.TTS_CACHE_BUCKET || "recordings")
             .createSignedUrl(path, 600);
           audioUrl = signed?.signedUrl ?? null;
           const rec = await supabaseAdmin
@@ -154,12 +157,16 @@ export async function POST(req: NextRequest) {
     if (decision.mustEscalate) {
       try {
         const chw = await findNearestChw();
-        await supabaseAdmin.from("alerts").insert({
+        const { error: alertError } = await supabaseAdmin.from("alerts").insert({
           classification_id: classificationId,
           chw_id: chw?.id ?? null,
           severity: decision.severity === "low" ? "moderate" : decision.severity,
-          status: "pending"
+          status: "pending",
+          is_demo: true
         });
+        // supabase-js reports failures in `error` rather than throwing; only
+        // claim an escalation when the alert row was actually written.
+        if (alertError) throw new Error(alertError.message);
         escalatedTo = chw?.name ?? "nearest CHW";
       } catch (e) {
         console.warn("[demo-classify] escalation skipped:", (e as Error).message);
@@ -187,7 +194,7 @@ export async function POST(req: NextRequest) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[/api/demo-classify]", err);
     if (err instanceof Error && err.cause) console.error("[/api/demo-classify] cause:", err.cause);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "The demo is temporarily unavailable." }, { status: 500 });
   }
 }
 

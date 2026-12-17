@@ -68,7 +68,7 @@ export default function AuditAnalytics() {
       <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm">
         Analytics unavailable: {error}. The Parquet exporter at{" "}
         <code>scripts/export-audit-parquet.ts</code> needs to run at least once for this cell to
-        light up; in pilot mode this happens nightly via Vercel cron.
+        light up; in production it runs on a nightly schedule.
       </div>
     );
   }
