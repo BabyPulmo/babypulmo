@@ -1,4 +1,4 @@
-// build-contextual-chunks.ts — one-shot ingest job that generates a Claude-
+// build-contextual-chunks.ts — one-shot ingest job that generates an LLM-
 // written context prefix for every imci_chunks row, then re-embeds over
 // (context || ' ' || body) for Contextual RAG retrieval (Anthropic 2024-09).
 //
@@ -7,13 +7,13 @@
 //   npx tsx scripts/build-contextual-chunks.ts --first=10      # smoke test
 //   npx tsx scripts/build-contextual-chunks.ts --dry-run --first=3
 //
-// Cost: ~$0.10 lifetime for the ~200 IMCI chunks (one Claude Haiku call each
-// at ingest; never re-run at request time). Embeddings re-generated for any
+// Cost: free (one OpenRouter free-model call per chunk, lib/llm.ts; never
+// re-run at request time). Embeddings re-generated for any
 // row where `context` changed.
 
 import { supabaseAdmin } from "../lib/supabase";
+import { chat, llmConfigured } from "../lib/llm";
 
-const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 const CONTEXT_PROMPT = (chunk: {
@@ -39,27 +39,12 @@ interface ChunkRow {
   context: string | null;
 }
 
-async function claudeContext(chunk: ChunkRow): Promise<string> {
-  if (!ANTHROPIC_API_KEY) {
+async function llmContext(chunk: ChunkRow): Promise<string> {
+  if (!llmConfigured()) {
     // Deterministic fallback so the script can dry-run without API keys
     return `[${chunk.source} · ${chunk.age_range}] ${chunk.title}. Applies to caregiver questions about pediatric respiratory symptoms in the ${chunk.age_range} age band.`;
   }
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01"
-    },
-    body: JSON.stringify({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 200,
-      messages: [{ role: "user", content: CONTEXT_PROMPT(chunk) }]
-    })
-  });
-  if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
-  const data = (await res.json()) as { content: Array<{ text: string }> };
-  return data.content[0].text.trim();
+  return chat([{ role: "user", content: CONTEXT_PROMPT(chunk) }], { maxTokens: 200 });
 }
 
 async function embed(text: string): Promise<number[]> {
@@ -99,7 +84,7 @@ async function main() {
 
   let processed = 0;
   for (const chunk of chunks as ChunkRow[]) {
-    const context = await claudeContext(chunk);
+    const context = await llmContext(chunk);
     const combined = `${context}\n\n${chunk.body}`;
     const embedding = await embed(combined);
 
