@@ -3,8 +3,8 @@ import { supabaseAdmin } from "./supabase";
 import type { CoughClass, Severity } from "./types";
 
 const GCP_TTS_API_KEY = process.env.GCP_TTS_API_KEY;
-const GCP_TTS_VOICE = process.env.GCP_TTS_VOICE ?? "bn-IN-Wavenet-A";
-const CACHE_BUCKET = process.env.TTS_CACHE_BUCKET ?? "recordings";
+const GCP_TTS_VOICE = process.env.GCP_TTS_VOICE || "bn-IN-Wavenet-A";
+const CACHE_BUCKET = process.env.TTS_CACHE_BUCKET || "recordings";
 const CACHE_PREFIX = "tts-cache";
 
 // Bangla guidance scripts for the 7 (class, severity) tuples the rules layer can

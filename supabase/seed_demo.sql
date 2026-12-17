@@ -6,16 +6,27 @@
 -- UTC day. These audit rows are stamped now() and now()-1day, so run the exporter with
 -- an explicit date, e.g.:  npx tsx --env-file=.env.local scripts/export-audit-parquet.ts --date=YYYY-MM-DD
 
+set search_path = public, extensions;
+
+-- ── Mock CHWs ───────────────────────────────────────────────────────────
+-- Deliberately invalid numbers: the webhook messages the nearest CHW, so a
+-- plausible number here could send a child's health data to a stranger.
+insert into chws (name, whatsapp_number, district, location, available, rating) values
+  ('CHW Salma Begum (demo)', 'whatsapp:+8800000000001', 'Bogura', st_setsrid(st_makepoint(89.3719, 24.8463), 4326)::geography, true, 4.8),
+  ('CHW Rashida Khatun (demo)', 'whatsapp:+8800000000002', 'Bogura', st_setsrid(st_makepoint(89.3850, 24.8500), 4326)::geography, true, 4.6),
+  ('CHW Nasrin Akter (demo)', 'whatsapp:+8800000000003', 'Bogura', st_setsrid(st_makepoint(89.3650, 24.8400), 4326)::geography, true, 4.7)
+on conflict (whatsapp_number) do nothing;
+
 -- ── Alerts (CHW dashboard) ──────────────────────────────────────────────
 -- severity check constraint allows only: critical | high | moderate.
 -- caregiver_location is geography(point,4326); use ST_MakePoint(lon,lat) or omit.
-delete from alerts where caregiver_id is null and classification_id is null;
-insert into alerts (severity, status, caregiver_location, created_at) values
-  ('critical', 'pending',      ST_SetSRID(ST_MakePoint(89.3719, 24.8463), 4326), now() - interval '4 minutes'),
-  ('high',     'pending',      ST_SetSRID(ST_MakePoint(89.3801, 24.8512), 4326), now() - interval '21 minutes'),
-  ('critical', 'acknowledged', ST_SetSRID(ST_MakePoint(89.3600, 24.8400), 4326), now() - interval '2 hours'),
-  ('moderate', 'resolved',     ST_SetSRID(ST_MakePoint(89.3900, 24.8600), 4326), now() - interval '5 hours'),
-  ('high',     'resolved',     ST_SetSRID(ST_MakePoint(89.3500, 24.8300), 4326), now() - interval '1 day');
+delete from alerts where is_demo;
+insert into alerts (is_demo, severity, status, caregiver_location, created_at) values
+  (true, 'critical', 'pending',      ST_SetSRID(ST_MakePoint(89.3719, 24.8463), 4326), now() - interval '4 minutes'),
+  (true, 'high',     'pending',      ST_SetSRID(ST_MakePoint(89.3801, 24.8512), 4326), now() - interval '21 minutes'),
+  (true, 'critical', 'acknowledged', ST_SetSRID(ST_MakePoint(89.3600, 24.8400), 4326), now() - interval '2 hours'),
+  (true, 'moderate', 'resolved',     ST_SetSRID(ST_MakePoint(89.3900, 24.8600), 4326), now() - interval '5 hours'),
+  (true, 'high',     'resolved',     ST_SetSRID(ST_MakePoint(89.3500, 24.8300), 4326), now() - interval '1 day');
 
 -- ── Audit log (feeds /docs DuckDB-WASM analytics) ───────────────────────
 -- payload keys match what export-audit-parquet.ts flattens (class, confidence,

@@ -13,7 +13,7 @@ Baby Pulmo: WhatsApp-native AI for pediatric pneumonia screening in rural Bangla
 ## Where LLMs ARE allowed (§3 carve-out in ARCHITECTURE.md)
 
 1. Build-time (Claude Code, AI-DLC frameworks, LangGraph eval graph in `agents/langgraph-eval/`).
-2. One-shot ingest (`scripts/build-contextual-chunks.ts` — Claude Haiku writes RAG context prefixes; OpenAI embeds; Whisper transcribes caregiver onboarding age in `lib/whisper.ts`).
+2. One-shot ingest (`scripts/build-contextual-chunks.ts` — a free OpenRouter model (`lib/llm.ts`) writes RAG context prefixes; OpenAI embeds; Whisper transcribes caregiver onboarding age in `lib/whisper.ts`).
 3. CHW-side investigation tooling (`agents/chw-investigate/`, `app/chw/investigate/page.tsx`, `chw-mobile/` runs Qwen2.5-1.5B via Ollama).
 4. Partner-system MCP exposure (`mcp/{classifier,imci-rag,chw-routing}-server/`).
 5. Federated learning (`federated/flower-server.py`, `federated/hospital-client.py`).

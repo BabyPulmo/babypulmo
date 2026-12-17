@@ -2,7 +2,7 @@
  * Baby Pulmo — WHO IMCI ingest pipeline.
  *
  * Turns the WHO IMCI handbook PDF into `supabase/seed_imci_full.sql`:
- *   PDF (page-aware) → heading pre-split → semantic chunking via Claude API
+ *   PDF (page-aware) → heading pre-split → semantic chunking via an OpenRouter free model
  *   → OpenAI embeddings (text-embedding-3-large) → SQL INSERTs.
  *
  * This is TOOLING, run on demand (not part of the Next app build). It is
@@ -12,7 +12,7 @@
  *   # required env — the npm script loads these from .env.local via tsx
  *   # --env-file (or export them in your shell):
  *   #   OPENAI_API_KEY      embeddings (~pennies for the full corpus)
- *   #   ANTHROPIC_API_KEY   semantic chunking
+ *   #   OPENROUTER_API_KEY  semantic chunking (lib/llm.ts, free models)
  *   # generate the seed:
  *   npm run ingest:imci -- --pdf ./who-imci-handbook.pdf
  *   # → writes supabase/seed_imci_full.sql
@@ -29,10 +29,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { embed } from "../lib/embeddings";
+import { chat, llmConfigured } from "../lib/llm";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
-const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
-const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-6";
 const CHUNK_MIN_TOKENS = 300;
 const CHUNK_MAX_TOKENS = 500;
 const MIN_TOTAL_CHUNKS = 150; // AC6 sanity floor
@@ -104,10 +103,10 @@ function preSplit(pages: Page[]): Section[] {
   return sections;
 }
 
-// ─── 3. Semantic chunking via Claude API (raw fetch, no SDK) ─────────────────
+// ─── 3. Semantic chunking via OpenRouter (lib/llm.ts) ───────────────────────
 async function chunkSection(section: Section): Promise<ImciChunk[]> {
-  if (!ANTHROPIC_API_KEY) {
-    throw new Error("ANTHROPIC_API_KEY is required for semantic chunking");
+  if (!llmConfigured()) {
+    throw new Error("OPENROUTER_API_KEY is required for semantic chunking");
   }
 
   const prompt =
@@ -120,25 +119,7 @@ async function chunkSection(section: Section): Promise<ImciChunk[]> {
     `SECTION HEADING: ${section.heading || "(none)"}\n` +
     `SECTION TEXT:\n${section.text}`;
 
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01"
-    },
-    body: JSON.stringify({
-      model: ANTHROPIC_MODEL,
-      max_tokens: 4096,
-      messages: [{ role: "user", content: prompt }]
-    })
-  });
-  if (!res.ok) {
-    throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
-  }
-
-  const data = await res.json();
-  const text: string = data?.content?.[0]?.text ?? "";
+  const text = await chat([{ role: "user", content: prompt }], { maxTokens: 4096, temperature: 0 });
   const parsed = safeParseJsonArray(text);
   if (!parsed) {
     console.warn(`[chunk] malformed JSON for section p${section.page} — skipped`);

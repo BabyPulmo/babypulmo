@@ -3,10 +3,22 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
+const TITLE = "Baby Pulmo — AI Pediatric Cough Diagnostic";
+const DESCRIPTION =
+  "Bangla voice-first WhatsApp AI that classifies pediatric respiratory disease from a 30-second cough recording.";
+
 export const metadata: Metadata = {
-  title: "Baby Pulmo — AI Pediatric Cough Diagnostic",
-  description:
-    "Bangla voice-first WhatsApp AI that classifies pediatric respiratory disease from a 30-second cough recording."
+  metadataBase: new URL("https://babypulmo.com"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "Baby Pulmo",
+    type: "website"
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

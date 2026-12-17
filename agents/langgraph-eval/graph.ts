@@ -18,8 +18,7 @@
 //   npx tsx agents/langgraph-eval/graph.ts --n=20 > test-cases.jsonl
 
 import { StateGraph, END, START } from "@langchain/langgraph";
-import { ChatAnthropic } from "@langchain/anthropic";
-import { z } from "zod";
+import { chat, llmConfigured } from "../../lib/llm";
 
 interface EvalState {
   ageMonths: number;
@@ -38,9 +37,6 @@ interface EvalState {
 const COUGH_CLASSES = ["healthy", "common_cold", "bronchiolitis", "pneumonia", "asthma", "croup"];
 const SEVERITIES = ["low", "moderate", "high", "critical"];
 
-const llm = process.env.ANTHROPIC_API_KEY
-  ? new ChatAnthropic({ model: "claude-haiku-4-5-20251001", temperature: 0.7 })
-  : null;
 
 async function sampleCase(_state: EvalState): Promise<Partial<EvalState>> {
   // Pick a class biased toward pneumonia/bronchiolitis since those are the
@@ -68,15 +64,15 @@ async function sampleCase(_state: EvalState): Promise<Partial<EvalState>> {
 }
 
 async function generateBanglaQa(state: EvalState): Promise<Partial<EvalState>> {
-  if (!llm) {
+  if (!llmConfigured()) {
     return {
       banglaQaPair: {
         question: `${state.expectedClass} সন্দেহজনক — ${state.ageMonths} মাস বয়সী শিশু`,
-        answer: "synthesized fallback (no ANTHROPIC_API_KEY)"
+        answer: "synthesized fallback (no OPENROUTER_API_KEY)"
       }
     };
   }
-  const out = await llm.invoke([
+  const text = await chat([
     {
       role: "system",
       content:
@@ -86,14 +82,13 @@ async function generateBanglaQa(state: EvalState): Promise<Partial<EvalState>> {
       role: "user",
       content: `Generate a (question, answer) pair for a ${state.ageMonths}-month-old presenting with ${state.expectedClass}. Output JSON only.`
     }
-  ]);
+  ], { temperature: 0.7 });
   let parsed = { question: "", answer: "" };
   try {
-    const text = typeof out.content === "string" ? out.content : JSON.stringify(out.content);
     const match = text.match(/\{[\s\S]*\}/);
     parsed = match ? JSON.parse(match[0]) : parsed;
   } catch {
-    parsed = { question: String(out.content).slice(0, 100), answer: "" };
+    parsed = { question: text.slice(0, 100), answer: "" };
   }
   return { banglaQaPair: parsed };
 }

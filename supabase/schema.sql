@@ -2,13 +2,15 @@
 -- Paste into Supabase SQL editor and run
 
 -- Extensions
-create extension if not exists "uuid-ossp";
-create extension if not exists vector;
-create extension if not exists postgis;
+-- Kept out of `public` so their tables/functions are not exposed by the API.
+create schema if not exists extensions;
+create extension if not exists vector with schema extensions;
+create extension if not exists postgis with schema extensions;
+set search_path = public, extensions;
 
 -- Caregivers (parents/guardians who use the system)
 create table if not exists caregivers (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   whatsapp_number text unique not null,
   name text,
   district text,
@@ -25,7 +27,7 @@ alter table caregivers add column if not exists child_profile_json jsonb;
 
 -- Children (subjects being screened)
 create table if not exists children (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   caregiver_id uuid references caregivers(id) on delete cascade,
   name text,
   date_of_birth date,
@@ -35,7 +37,7 @@ create table if not exists children (
 
 -- CHWs (community health workers)
 create table if not exists chws (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   name text not null,
   whatsapp_number text unique not null,
   district text not null,
@@ -47,7 +49,7 @@ create table if not exists chws (
 
 -- Audio recordings (raw uploads)
 create table if not exists recordings (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   caregiver_id uuid references caregivers(id),
   child_id uuid references children(id),
   storage_path text not null,        -- Supabase Storage key
@@ -59,7 +61,7 @@ create table if not exists recordings (
 
 -- Classifications (model output, immutable)
 create table if not exists classifications (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   recording_id uuid references recordings(id) on delete cascade,
   predicted_class text not null,     -- pneumonia | bronchiolitis | asthma | croup | pertussis | normal | insufficient_quality
   confidence numeric not null,       -- 0..1
@@ -72,7 +74,7 @@ create table if not exists classifications (
 
 -- Guidance (Claude-generated Bangla advice, grounded in RAG)
 create table if not exists guidance (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   classification_id uuid references classifications(id) on delete cascade,
   bangla_text text not null,
   audio_url text,                    -- ElevenLabs Bangla audio
@@ -83,7 +85,7 @@ create table if not exists guidance (
 
 -- Alerts (CHW escalations — only created when rules-gated severity triggers)
 create table if not exists alerts (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   classification_id uuid references classifications(id),
   caregiver_id uuid references caregivers(id),
   chw_id uuid references chws(id),
@@ -96,9 +98,19 @@ create table if not exists alerts (
   created_at timestamptz default now()
 );
 
+-- true only for alerts created by the public /demo page or seed_demo.sql. These are
+-- the only alerts an anonymous visitor may read (see policy below).
+alter table alerts add column if not exists is_demo boolean not null default false;
+
+-- WhatsApp message ids already handled (lib/idempotency.ts::claimMessage).
+create table if not exists processed_messages (
+  message_id text primary key,
+  created_at timestamptz default now()
+);
+
 -- Immutable audit log of every interaction (responsible AI requirement)
 create table if not exists audit_log (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   event_type text not null,
   payload jsonb not null,
   recording_id uuid,
@@ -109,7 +121,7 @@ create table if not exists audit_log (
 
 -- WHO IMCI knowledge chunks for RAG
 create table if not exists imci_chunks (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   source text not null,              -- who_imci | bd_dghs | unicef_pneumonia
   title text not null,
   age_range text,                    -- '0-2m' | '2m-5y' | etc
@@ -143,6 +155,7 @@ returns table (
 )
 language sql
 stable
+set search_path = public, extensions
 as $$
   select
     id as chw_id,
@@ -158,14 +171,10 @@ as $$
   limit 1;
 $$;
 
--- Seed 3 mock CHWs in Bogura district for demo
-insert into chws (name, whatsapp_number, district, location, available, rating) values
-  ('CHW Salma Begum', 'whatsapp:+8801711111111', 'Bogura', st_setsrid(st_makepoint(89.3719, 24.8463), 4326)::geography, true, 4.8),
-  ('CHW Rashida Khatun', 'whatsapp:+8801722222222', 'Bogura', st_setsrid(st_makepoint(89.3850, 24.8500), 4326)::geography, true, 4.6),
-  ('CHW Nasrin Akter', 'whatsapp:+8801733333333', 'Bogura', st_setsrid(st_makepoint(89.3650, 24.8400), 4326)::geography, true, 4.7)
-on conflict (whatsapp_number) do nothing;
-
--- RLS (relax for demo; tighten before production)
+-- ─── Access control ─────────────────────────────────────────────────────────
+-- Health data: deny by default. The server uses the service_role key, which
+-- bypasses RLS, so it needs grants but no policies. Browser roles get nothing
+-- except demo alerts.
 alter table caregivers enable row level security;
 alter table children enable row level security;
 alter table chws enable row level security;
@@ -175,35 +184,48 @@ alter table guidance enable row level security;
 alter table alerts enable row level security;
 alter table audit_log enable row level security;
 alter table imci_chunks enable row level security;
+alter table processed_messages enable row level security;
 
--- Allow service role (server-side) to do anything; deny anon writes
-create policy "service role full access" on caregivers for all using (auth.role() = 'service_role');
-create policy "service role full access" on children for all using (auth.role() = 'service_role');
-create policy "service role full access" on chws for all using (auth.role() = 'service_role');
-create policy "service role full access" on recordings for all using (auth.role() = 'service_role');
-create policy "service role full access" on classifications for all using (auth.role() = 'service_role');
-create policy "service role full access" on guidance for all using (auth.role() = 'service_role');
-create policy "service role full access" on alerts for all using (auth.role() = 'service_role');
-create policy "service role full access" on audit_log for all using (auth.role() = 'service_role');
-create policy "service role full access" on imci_chunks for all using (auth.role() = 'service_role');
+-- Remove the old public-read policies if an earlier version of this file was run.
+drop policy if exists "anon read alerts" on alerts;
+drop policy if exists "anon read chws" on chws;
 
--- Allow anon read of alerts (for CHW dashboard demo)
-create policy "anon read alerts" on alerts for select using (true);
-create policy "anon read chws" on chws for select using (true);
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+revoke execute on all functions in schema public from public, anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
+alter default privileges revoke execute on functions from public;
 
--- Realtime: stream new alerts to the /chw dashboard (app/chw/page.tsx subscribes
--- to postgres_changes on this table). Without this, alerts only show on refresh.
-alter publication supabase_realtime add table alerts;
-
--- Grants for the Supabase API roles. The dashboard SQL editor applies these via
--- pre-configured default privileges, but a table created over a direct/pooled
--- postgres connection does NOT inherit them — without these, even the service_role
--- key gets "permission denied". RLS (enabled above) still gates anon/authenticated
--- row access; service_role bypasses RLS.
 grant usage on schema public to anon, authenticated, service_role;
-grant all on all tables in schema public to anon, authenticated, service_role;
-grant all on all sequences in schema public to anon, authenticated, service_role;
-grant all on all functions in schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;
+
+-- The public /chw page (app/chw/page.tsx) has no login, so it sees demo alerts
+-- only. Real alerts need an authenticated CHW policy before they can be shown.
+drop policy if exists "public read demo alerts" on alerts;
+create policy "public read demo alerts" on alerts for select to anon, authenticated using (is_demo);
+grant select on alerts to anon, authenticated;
+
+-- Realtime: stream new alerts to /chw (RLS applies to the stream too).
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'alerts'
+  ) then
+    alter publication supabase_realtime add table alerts;
+  end if;
+end $$;
+
+-- ─── Storage ────────────────────────────────────────────────────────────────
+-- Private buckets; the server hands out short-lived signed URLs.
+insert into storage.buckets (id, name, public) values
+  ('recordings', 'recordings', false),
+  ('lakehouse', 'lakehouse', false)
+on conflict (id) do nothing;

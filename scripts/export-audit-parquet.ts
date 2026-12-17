@@ -18,7 +18,7 @@ import { supabaseAdmin } from "../lib/supabase";
 // hyparquet-writer is ESM-only; importing it statically crashes under tsx's CJS
 // resolution (ERR_PACKAGE_PATH_NOT_EXPORTED). Loaded dynamically inside main().
 
-const BUCKET = process.env.AUDIT_PARQUET_BUCKET ?? "lakehouse";
+const BUCKET = process.env.AUDIT_PARQUET_BUCKET || "lakehouse";
 const PREFIX = "audit_log";
 
 function previousDayUtcIso(): { startIso: string; endIso: string; partition: string } {

@@ -8,7 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 export const runtime = "nodejs";
 
 export async function GET() {
-  const bucket = process.env.AUDIT_PARQUET_BUCKET ?? "lakehouse";
+  const bucket = process.env.AUDIT_PARQUET_BUCKET || "lakehouse";
   try {
     const { data: file } = await supabaseAdmin.storage
       .from(bucket)
@@ -25,9 +25,7 @@ export async function GET() {
       .createSignedUrl(manifest.latest, 3600);
     return NextResponse.json({ url: signed?.signedUrl ?? null });
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : String(e) },
-      { status: 500 }
-    );
+    console.error("[audit-manifest]", e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "analytics unavailable" }, { status: 500 });
   }
 }
