@@ -69,7 +69,7 @@ export default function HowItWorks() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="rounded-2xl bg-pulmo-blue px-8 py-10 text-white shadow-md sm:px-12">
             <h3 className="text-2xl font-semibold">Empowering health workers with AI precision.</h3>
-            <p className="mt-2 max-w-2xl text-white/80">
+            <p className="mt-2 max-w-2xl text-white/90">
               Our technology is designed for the frontlines of rural healthcare, providing immediate,
               actionable insights where they are needed most.
             </p>
@@ -91,7 +91,7 @@ export default function HowItWorks() {
         </div>
       </section>
 
-      <p className="mx-auto max-w-3xl px-6 text-center text-xs text-slate-400">
+      <p className="mx-auto max-w-3xl px-6 text-center text-xs text-slate-600">
         Clinical decisions are deterministic per{" "}
         <code className="font-mono">lib/claude.ts::decideSeverityMultiModal</code>. No runtime LLM in the
         caregiver path — see <code className="font-mono">ARCHITECTURE.md §3</code> carve-out.

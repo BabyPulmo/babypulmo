@@ -1,14 +1,54 @@
 import type { Metadata } from "next";
+import { Hanken_Grotesk, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
+// Fonts are self-hosted by next/font at build time: no runtime request to
+// Google, so the CSP needs no third-party font origins.
+const hanken = Hanken_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-hanken"
+});
+const bengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+  variable: "--font-bengali"
+});
+
 const TITLE = "Baby Pulmo — AI Pediatric Cough Diagnostic";
 const DESCRIPTION =
   "Bangla voice-first WhatsApp AI that classifies pediatric respiratory disease from a 30-second cough recording.";
+const SITE_URL = "https://babypulmo.com";
+
+// schema.org structured data, rendered into the server HTML.
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Baby Pulmo",
+      url: SITE_URL,
+      description: DESCRIPTION
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Baby Pulmo",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      inLanguage: ["en", "bn"],
+      publisher: { "@id": `${SITE_URL}/#organization` }
+    }
+  ]
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://babypulmo.com"),
+  metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   openGraph: {
@@ -23,11 +63,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${hanken.variable} ${bengali.variable}`}>
       <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;700&display=swap"
-          rel="stylesheet"
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
       </head>
       <body className="min-h-screen bg-pulmo-surface font-sans text-pulmo-deep antialiased">

@@ -2,7 +2,7 @@
 
 // Content-Security-Policy. Allows exactly what the app loads:
 //  - Supabase REST/Storage/Realtime (lib/supabase.ts, app/chw/page.tsx, signed audio URLs)
-//  - Google Fonts (app/layout.tsx)
+//  - Fonts are self-hosted via next/font (app/layout.tsx), so no font CDN
 //  - DuckDB-WASM bundles from jsDelivr (app/docs/sections/AuditAnalytics.tsx)
 // 'unsafe-inline' scripts are required by Next.js 14 inline bootstrap scripts
 // without a nonce setup.
@@ -13,8 +13,8 @@ const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob:",
   `media-src 'self' blob: https://${supabase}`,
   `connect-src 'self' https://${supabase} wss://${supabase} https://cdn.jsdelivr.net`,

@@ -32,7 +32,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-3">
           <button
-            aria-label="Language toggle"
+            aria-label="EN / বাং language toggle"
             className="hidden rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:border-pulmo-blue hover:text-pulmo-blue sm:inline-flex"
           >
             EN / বাং
