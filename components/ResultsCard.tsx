@@ -6,10 +6,10 @@ interface ResultsCardProps {
 }
 
 const RISK_BG: Record<ResultsCardProps["riskLevel"], string> = {
-  Low: "bg-pulmo-green/20 text-pulmo-green",
-  Moderate: "bg-pulmo-gold/30 text-amber-700",
+  Low: "bg-pulmo-green/20 text-green-900",
+  Moderate: "bg-pulmo-gold/30 text-amber-800",
   High: "bg-red-100 text-red-700",
-  Critical: "bg-red-500 text-white"
+  Critical: "bg-red-600 text-white"
 };
 
 export function ResultsCard({

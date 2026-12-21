@@ -9,9 +9,9 @@ interface AlertRowProps {
 
 const SEVERITY_BADGE: Record<Severity, string> = {
   critical: "bg-red-100 text-red-700",
-  high: "bg-red-50 text-red-600",
-  moderate: "bg-pulmo-gold/30 text-amber-700",
-  low: "bg-pulmo-green/20 text-pulmo-green"
+  high: "bg-red-50 text-red-700",
+  moderate: "bg-pulmo-gold/30 text-amber-800",
+  low: "bg-pulmo-green/20 text-green-900"
 };
 
 const SEVERITY_DOT: Record<Severity, string> = {
@@ -42,7 +42,7 @@ export function AlertRow({ severity, title, location, timeAgo }: AlertRowProps) 
         <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${SEVERITY_BADGE[severity]}`}>
           {SEVERITY_LABEL[severity]}
         </span>
-        <span className="text-xs text-slate-400">{timeAgo}</span>
+        <span className="text-xs text-slate-500">{timeAgo}</span>
       </div>
     </div>
   );
