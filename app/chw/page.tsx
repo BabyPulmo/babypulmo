@@ -93,7 +93,7 @@ export default function ChwDashboard() {
           <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             CHW Console
           </p>
-          <p className="px-2 text-xs text-slate-400">Rural Health Center</p>
+          <p className="px-2 text-xs text-slate-500">Rural Health Center</p>
           <nav className="mt-3 space-y-1">
             {SIDEBAR.map((s) => (
               <Link

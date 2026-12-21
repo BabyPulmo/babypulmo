@@ -39,7 +39,7 @@ export default async function DocsPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-4xl px-6 py-10">
       <header className="border-b pb-6">
         <h1 className="text-3xl font-bold">Baby Pulmo — Live Docs</h1>
         <p className="mt-2 text-zinc-600">
@@ -47,11 +47,11 @@ export default async function DocsPage() {
           investors.
         </p>
         <nav className="mt-4 flex flex-wrap gap-4 text-sm">
-          <a href="#summary" className="text-emerald-600 underline">Summary</a>
-          <a href="#architecture" className="text-emerald-600 underline">Architecture</a>
-          <a href="#costs" className="text-emerald-600 underline">Costs</a>
-          <a href="#analytics" className="text-emerald-600 underline">Live analytics</a>
-          <a href="#team" className="text-emerald-600 underline">Team</a>
+          <a href="#summary" className="text-emerald-700 underline">Summary</a>
+          <a href="#architecture" className="text-emerald-700 underline">Architecture</a>
+          <a href="#costs" className="text-emerald-700 underline">Costs</a>
+          <a href="#analytics" className="text-emerald-700 underline">Live analytics</a>
+          <a href="#team" className="text-emerald-700 underline">Team</a>
         </nav>
       </header>
 
@@ -85,7 +85,7 @@ export default async function DocsPage() {
         Generated from canonical project documents. Source: GitHub{" "}
         <a className="underline" href="https://github.com/BabyPulmo/babypulmo">BabyPulmo/babypulmo</a>.
       </footer>
-    </main>
+    </div>
   );
 }
 

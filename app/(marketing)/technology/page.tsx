@@ -1,10 +1,10 @@
 import { TechSourceCard } from "@/components/TechSourceCard";
 
 const SWATCHES = [
-  { name: "Primary Blue", hex: "#2F80ED", bg: "bg-pulmo-blue" },
-  { name: "Health Green", hex: "#27A660", bg: "bg-pulmo-green" },
+  { name: "Primary Blue", hex: "#1A6AD4", bg: "bg-pulmo-blue" },
+  { name: "Health Green", hex: "#1B7F45", bg: "bg-pulmo-green" },
   { name: "Alert Gold", hex: "#F2C94C", bg: "bg-pulmo-gold" },
-  { name: "Medium Blue", hex: "#1672DF", bg: "bg-pulmo-medium" },
+  { name: "Medium Blue", hex: "#1559B0", bg: "bg-pulmo-medium" },
   { name: "Deep Brand", hex: "#1F3937", bg: "bg-pulmo-deep" },
   { name: "Surface", hex: "#F5F7FA", bg: "bg-pulmo-surface border border-slate-200" }
 ];

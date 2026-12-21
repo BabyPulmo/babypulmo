@@ -6,16 +6,16 @@ export function BangladeshMap() {
         <path
           d="M60 30 L130 20 L180 50 L200 90 L210 140 L195 180 L210 215 L175 245 L130 260 L100 250 L75 270 L50 235 L40 200 L60 165 L40 130 L55 95 Z"
           fill="#E0EAFB"
-          stroke="#2F80ED"
+          stroke="#1A6AD4"
           strokeWidth="1.5"
         />
         {/* CHW dots */}
         {[
-          [90, 70, "#2F80ED"],
-          [140, 100, "#27A660"],
-          [110, 145, "#2F80ED"],
+          [90, 70, "#1A6AD4"],
+          [140, 100, "#1B7F45"],
+          [110, 145, "#1A6AD4"],
           [165, 175, "#F2C94C"],
-          [125, 220, "#27A660"]
+          [125, 220, "#1B7F45"]
         ].map(([cx, cy, fill], i) => (
           <g key={i}>
             <circle cx={cx as number} cy={cy as number} r="9" fill={fill as string} opacity="0.25" />

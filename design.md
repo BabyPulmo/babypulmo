@@ -8,14 +8,14 @@ Source mockups: `babypulmo/design/files/*.png` (6 PNG boards). Figma source: gen
 
 ## 1. Visual identity
 
-Palette extracted from `design/files/06. TECHNOLOGY & FOOTER.png` (Design System section). Tailwind tokens in `tailwind.config.ts`.
+Palette extracted from `design/files/06. TECHNOLOGY & FOOTER.png` (Design System section). Tailwind tokens in `tailwind.config.ts`. Blue, green and medium blue were darkened from the mockup values (`#2F80ED`, `#27A660`, `#1672DF`) so white text on them, and them as text on white, meet WCAG AA 4.5:1.
 
 | Role | Hex | Tailwind |
 |---|---|---|
-| Primary Blue | `#2F80ED` | `pulmo-blue` (alias: `pulmo-500`) |
-| Health Green | `#27A660` | `pulmo-green` |
+| Primary Blue | `#1A6AD4` | `pulmo-blue` (alias: `pulmo-500`) |
+| Health Green | `#1B7F45` | `pulmo-green` |
 | Alert Gold | `#F2C94C` | `pulmo-gold` |
-| Medium Blue | `#1672DF` | `pulmo-medium` |
+| Medium Blue | `#1559B0` | `pulmo-medium` |
 | Deep Brand | `#1F3937` | `pulmo-deep` (alias: `pulmo-900`) |
 | Surface | `#F5F7FA` | `pulmo-surface` (alias: `pulmo-50`) |
 

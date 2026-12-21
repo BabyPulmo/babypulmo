@@ -41,7 +41,7 @@ export default function DemoPage() {
             <CoughRecorder profile={profile} onResult={setResult} />
 
             <div className="mx-auto max-w-[280px] space-y-3 rounded-2xl border border-slate-100 bg-pulmo-surface p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                 Child profile (changes the decision)
               </p>
               <label className="block text-sm text-pulmo-deep">
@@ -54,7 +54,7 @@ export default function DemoPage() {
                   onChange={(e) => setAgeMonths(Number(e.target.value))}
                   className="mt-1 w-full"
                 />
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-slate-600">
                   Tachypnea threshold: ≥{ageMonths < 2 ? 60 : ageMonths < 12 ? 50 : 40} breaths/min
                 </span>
               </label>
@@ -69,7 +69,7 @@ export default function DemoPage() {
           <div className="space-y-4">
             {!result ? (
               <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-pulmo-surface p-8 text-center">
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-600">
                   Tap the blue button to record. Your result — measured breathing rate, severity
                   decision, and Bangla guidance — appears here.
                 </p>
@@ -79,7 +79,7 @@ export default function DemoPage() {
                 <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                         Classification
                       </p>
                       <p className="mt-1 text-2xl font-bold capitalize text-pulmo-deep">
@@ -100,13 +100,13 @@ export default function DemoPage() {
 
                   <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <div className="rounded-lg bg-pulmo-surface p-3">
-                      <p className="text-[11px] uppercase tracking-wide text-slate-500">
+                      <p className="text-[11px] uppercase tracking-wide text-slate-600">
                         Breathing rate
                       </p>
                       <p className="mt-0.5 font-semibold text-pulmo-deep">
                         {result.breathsPerMin != null ? `${result.breathsPerMin} /min` : "not measured"}
                       </p>
-                      <p className="text-[10px] text-slate-400">measured from your recording</p>
+                      <p className="text-[10px] text-slate-600">measured from your recording</p>
                     </div>
                     <div className={`rounded-lg border p-3 ${SEVERITY_STYLE[result.severity]}`}>
                       <p className="text-[11px] uppercase tracking-wide opacity-70">Severity</p>
@@ -121,14 +121,14 @@ export default function DemoPage() {
                     ♪
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                       Bangla Guidance {result.audioUrl ? "(audio)" : "(text)"}
                     </p>
                     <p className="bn font-bangla mt-1 text-sm text-pulmo-deep">{result.banglaText}</p>
                     {result.audioUrl && (
                       <audio controls src={result.audioUrl} className="mt-2 w-full" />
                     )}
-                    <p className="mt-1 text-[10px] text-slate-400">
+                    <p className="mt-1 text-[10px] text-slate-600">
                       Deterministic decision + clinician-vetted stock script — no runtime LLM
                       (<code className="font-mono">lib/claude.ts</code>, <code className="font-mono">lib/tts.ts</code>).
                     </p>
@@ -163,7 +163,7 @@ export default function DemoPage() {
           </div>
         </div>
 
-        <p className="mx-auto mt-12 max-w-3xl text-center text-xs text-slate-400">
+        <p className="mx-auto mt-12 max-w-3xl text-center text-xs text-slate-600">
           Decision logic comes from{" "}
           <code className="font-mono">lib/claude.ts::decideSeverityMultiModal</code> (deterministic).
           The breathing rate is measured in your browser by{" "}

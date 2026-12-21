@@ -48,7 +48,7 @@ export default function InvestigatePage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <div className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-2xl font-semibold">CHW Investigation</h1>
       <p className="mt-2 text-sm text-zinc-600">
         Natural-language queries over the audit log. Read-only — this dashboard cannot send a
@@ -132,6 +132,6 @@ export default function InvestigatePage() {
         decisions remain deterministic + clinician-vetted stock-script (no runtime LLM). See{" "}
         <a href="/docs" className="underline">ARCHITECTURE</a> §3 carve-out.
       </footer>
-    </main>
+    </div>
   );
 }

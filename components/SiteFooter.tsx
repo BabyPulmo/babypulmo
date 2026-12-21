@@ -78,7 +78,7 @@ export function SiteFooter() {
 				</div>
 			</div>
 			<div className='border-t border-slate-700/40 bg-pulmo-deep'>
-				<div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-slate-500 sm:flex-row'>
+				<div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-slate-400 sm:flex-row'>
 					<span>© 2026 Baby Pulmo. All rights reserved.</span>
 					<span>Designed for Rural Health · v1.0.2 Stable</span>
 				</div>
