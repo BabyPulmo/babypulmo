@@ -1,8 +1,8 @@
 # DEMO.md — Baby Pulmo demo runbook (live pitch)
 
-A ~3-minute, click-by-click walkthrough for judges. Story-first, with the **live**
-CHW dashboard and **live** analytics as the proof points. Honest framing throughout —
-the architecture is real; the model is still in training.
+A ~3-minute, click-by-click walkthrough. Story-first, with the **live**
+CHW dashboard as the proof point. Honest framing throughout: the flow works, but no
+model that recognises illness has been trained.
 
 > **The one rule:** never say the AI detects pneumonia or any illness. It detects that a
 > recording **contains a cough**. Fixed rules based on WHO IMCI decide how urgent the case is,
@@ -62,21 +62,20 @@ Each beat: **WHERE** you are · **DO** (what to click) · **SEE** (what renders)
 - **SEE:** "Baby Pulmo — AI Pediatric Diagnostic for Rural Bangladesh", the four trust
   tiles (WHO guided · Bangladesh focused · Bangla Voice Support · AI Explainability).
 - **SAY:** "In rural Bangladesh, pneumonia is a leading killer of under-fives, and most
-  families are hours from a clinic. Baby Pulmo lets a caregiver send a 30-second cough
-  voice note over WhatsApp — the phone they already have — and get back Bangla guidance
-  in seconds, with severe cases routed to the nearest health worker."
+  families are hours from a clinic. Baby Pulmo is a prototype. The goal: a caregiver sends a 30-second cough
+  voice note over WhatsApp, gets Bangla guidance back in seconds, and severe cases
+  reach the nearest health worker."
 - **DO:** Click **"Learn How It Works →"** (advances to Tab 2 / `/how-it-works`).
 
 ### Beat 2 — How it works · Tab 2 `/how-it-works` · ~30s
 - **SEE:** The 6-step pipeline (Record Cough → Audio Preprocessing → AI Respiratory
   Analysis → Severity Detection → Medical Knowledge Retrieval → Guidance & Referral) and
   the architecture chips.
-- **SAY:** "Six stages. The cough is denoised and quality-checked, a Wav2Vec2 model
-  classifies it into six pediatric conditions, we retrieve the matching WHO IMCI protocol,
-  and a **deterministic rules engine** — not an LLM — decides severity and picks a
-  clinician-vetted Bangla script. If it's severe, it escalates to a health worker."
+- **SAY:** "This is the design. The cough is checked for quality, a cough model we have not
+  trained yet will classify it, and a **deterministic rules engine**, not an LLM, decides
+  severity and picks a pre-written Bangla script. If it's severe, it alerts a health worker."
 - **SAY (the hook):** "The key design choice: **zero LLM in the caregiver path.** Every
-  word a parent hears was written by a clinician. I'll show you where the AI actually
+  word a parent hears is written in advance, and a clinician must approve it before launch. I'll show you where the AI actually
   lives in a moment."
 - **DO:** Switch to Tab 3 (`/demo`).
 
@@ -107,18 +106,16 @@ Each beat: **WHERE** you are · **DO** (what to click) · **SEE** (what renders)
   A new **CRITICAL** alert appears at the top without a refresh and "New Alerts" ticks up.
 - **DO:** Switch to Tab 5 (`/docs`).
 
-### Beat 5 — Responsible AI + live analytics · Tab 5 `/docs` · ~35s
-- **SEE:** The docs page (Architecture, Accuracy, Costs sections) and, lower down, the
-  **"Live analytics"** cell with a table of decision reasons and counts.
-- **DO:** Scroll to the "Live analytics" cell.
-- **SAY:** "Every interaction is written to an immutable audit log — required for the
-  ethics review. This analytics panel runs entirely in your browser via DuckDB-WASM,
-  reading the exported audit data: you can see the breakdown of *why* each case was
-  escalated — tachypnea override, chest-X-ray override, audio class, or fail-closed
-  default. Full transparency, zero server cost."
-- **SAY (close):** "So: a WhatsApp-native screening tool, a deterministic and auditable
-  decision core with no LLM in front of caregivers, and live escalation to health workers
-  — built to be deployed on the infrastructure rural Bangladesh already has."
+### Beat 5 — Responsible AI · Tab 5 `/docs` · ~35s
+- **SEE:** The docs page: what works, what is planned, the architecture and the costs.
+- **DO:** Scroll to the status table.
+- **SAY:** "We publish what works and what doesn't. The demo and dashboard are live. The cough
+  model, WhatsApp and clinician review are still to come. Each decision is written to an
+  audit log, so it can be reviewed later."
+- **HONESTY:** The analytics panel stays empty until the audit export is run. Don't present it as live.
+- **SAY (close):** "So: a working safety flow with fixed, auditable rules, no LLM in front of
+  caregivers, and alerts that reach a health worker's screen. Next we need clinicians and
+  labelled recordings."
 
 **After the demo:** reset the board for the next run:
 ```powershell
@@ -127,7 +124,7 @@ npx tsx --env-file=.env.local scripts/demo-trigger-alert.ts --cleanup
 
 ---
 
-## Optional add-on segments (expand to ~5 min if judges engage)
+## Optional add-on segments (expand to ~5 min)
 
 ### A. CHW investigation tool — the LLM carve-out · `/chw/investigate`
 - **DO:** Navigate to `http://localhost:3000/chw/investigate`. The question box is
@@ -143,7 +140,7 @@ npx tsx --env-file=.env.local scripts/demo-trigger-alert.ts --cleanup
 ### B. Technology & impact · `/technology`, `/impact`
 - Quick visual tour: the model/data stack and the impact framing + coverage map.
 
-### C. Terminal proofs (for technical judges)
+### C. Terminal proofs (for a technical audience)
 Run these live to back up the architecture claims:
 - **Deterministic severity engine** (no LLM, fail-closed). Show the override precedence:
   ```powershell
@@ -168,15 +165,15 @@ Run these live to back up the architecture claims:
   WHO-based rules decide the urgency."
 - **"Where's the LLM, then?"** — "Never in front of caregivers. LLMs are used at build time,
   for one-shot knowledge ingestion, and in the read-only CHW investigation tool. The
-  caregiver path is a deterministic rules table plus clinician-vetted Bangla scripts — by
+  caregiver path is a deterministic rules table plus pre-written Bangla scripts — by
   design, for the ethics review (`ARCHITECTURE.md` §3)."
 - **"How accurate will it be?"** — "We're honest about this: it's a triage filter, not a
-  diagnostic device. Realistic targets are ~70–78% pneumonia sensitivity in the lab,
-  degrading to ~58–68% on real rural phones. False positives go to a health worker for
+  diagnostic device. We have measured nothing yet. Planning targets are ~70–78% pneumonia sensitivity
+  in the lab and ~58–68% on real rural phones. False positives go to a health worker for
   review; false negatives get a 24-hour 're-send if worse' window. The legal posture is
   decision-support, like ResApp Health (acquired by Pfizer)."
-- **"Is this deployed?"** — "It runs on Vercel-class infra + Supabase + Modal. Today's demo
-  is local; the deploy runbook and CI are in the repo (`deploy/`, `DEPLOY.md`)."
+- **"Is this deployed?"** — "The website and demo are live at babypulmo.com, on our own server with
+  Supabase. WhatsApp and the cough model are not connected yet (`deploy/`)."
 - **"What's left?"** — "Train and deploy the classifier, connect the live WhatsApp number,
   real Bangla TTS, and clinician sign-off on the scripts. It's the dependency-ordered
   'Track B' in `ROADMAP.md`."
@@ -192,7 +189,7 @@ Run these live to back up the architecture claims:
 | **Realtime alert didn't pop** | The dashboard reconnects on load — refresh `/chw` once, then fire the trigger again. (There's a brief window after subscribe before it listens.) |
 | **Live analytics cell blank / "unavailable"** | Re-run the exporter: `npx tsx --env-file=.env.local scripts/export-audit-parquet.ts --date=<today UTC, YYYY-MM-DD>` |
 | **Board looks messy after rehearsal** | `npx tsx --env-file=.env.local scripts/demo-trigger-alert.ts --cleanup`, and/or re-apply `seed_demo.sql`. |
-| Want to demo from a phone/projector cleanly | Deploy to Vercel (`ROADMAP.md` B10) and use the public URL instead of localhost. |
+| Want to demo from a phone/projector cleanly | Use https://babypulmo.com instead of localhost. |
 
 ---
 
@@ -200,5 +197,5 @@ Run these live to back up the architecture claims:
 
 `/` story → `/how-it-works` pipeline → `/demo` **record a real cough**, 9 months, 56 breaths
 (say: AI hears the cough, WHO-based rules decide) → `/chw` your alert is already there
-(or fire trigger) → `/docs` scroll to live analytics → close on "zero LLM in the caregiver
+(or fire trigger) → `/docs` status table → close on "zero LLM in the caregiver
 path." Reset: `demo-trigger-alert.ts --cleanup`.

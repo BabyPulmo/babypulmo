@@ -1,36 +1,19 @@
 # TESTING.md — step-by-step manual for what works today
 
-> **Verification status:** every Tier-0 step in this manual was executed on
-> 2026-06-11 and behaves exactly as written (including the documented failures
-> in §0.4 and §0.7). Tier-1 steps cannot be executed yet — the Supabase project
-> is gone (see the warning in Tier 1) — they were verified against the schema
-> and code only.
-
 This manual tests **what is actually functional right now**, tier by tier. Each tier
 states what credentials it needs. Every step lists the command, the expected result,
 and — honestly — what the step does and does **not** prove.
 
-Current reality check (as of 2026-06-11):
+Current state (26 December 2026):
 
-- There is **no trained model**. `lib/classifier.ts` falls back to `mockClassify()`
-  (always "pneumonia, 0.71, RR 52") whenever `CLASSIFIER_ENDPOINT` is unset. (Still true
-  — that's ROADMAP Track B.)
-- **Supabase is still down** — the project in `.env.local` returns DNS NXDOMAIN. Tier 1
-  needs you to create a new project (ROADMAP A3) before anything in it works.
+- `npm test` runs the automated tests in `tests/`. They also run on every pull request.
+- There is **no trained cough model**. Without `CLASSIFIER_ENDPOINT` the app says screening is
+  unavailable; it never makes up a result.
+- Supabase is running. WhatsApp and Bangla audio are not connected.
+- The rules and scripts in `clinical/*.json` are drafts that no clinician has reviewed.
 
-**Track A progress already applied (verified 2026-06-11):**
-- ✅ A2 — `.env.local` keys renamed to `WHATSAPP_*`, placeholder values cleared, so the
-  mock fallbacks engage (`/api/classify` returns `mock-v0`, not a 404).
-- ✅ A4 — draft clinical content loaded: `STOCK_BANGLA_JSON` / `SEVERITY_RULES_JSON` now
-  hold real (draft, not-vetted) scripts/rules, so severity is **differentiated**
-  (pneumonia→critical, asthma→moderate, normal→low) and guidance is real Bangla, not the
-  error fallback. Source: `clinical/*.json`.
-- ✅ A5 — the `export-audit-parquet.ts` ESM bug is fixed; `supabase/seed_demo.sql` exists.
-- ✅ A6 — `/api/health` added; dead `#` links removed from `/chw`.
-
-So §0.4–§0.5 below now reflect the *post-A2/A4* state (mock classifier, real rules).
-
-Fixing the rest is ROADMAP.md's job. This manual tells you how to *verify* each layer.
+The steps below were written in June 2026, and some describe the old mock classifier. Where they
+differ from the list above, the list is right.
 
 All commands below run from the repo root (`babypulmo/`), PowerShell syntax where
 it matters.

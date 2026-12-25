@@ -2,6 +2,8 @@
 
 ## Notebooks in this directory
 
+These scripts are written but nothing is trained or deployed yet.
+
 | Notebook | Purpose |
 |---|---|
 | `train_wav2vec2.py` | Fine-tune Wav2Vec2-XLSR-53 on the **fused pediatric subset** of Coswara + COUGHVID + ICBHI (age ≤ 5 yr) with 50–2500 Hz bandpass + SpecAugment + class-weighted CE. Outputs int8 ONNX. |
@@ -51,23 +53,16 @@ Add to your `.env.local`:
 CLASSIFIER_ENDPOINT=https://your-username--babypulmo-classify-endpoint.modal.run
 ```
 
-That's it — the WhatsApp webhook will now route cough recordings through your trained model.
+Once WhatsApp is connected, the webhook sends cough recordings to this endpoint.
 
-## Honest framing for the pitch
+## Status: no trained model yet
 
-`train_wav2vec2.py` filters Coswara, COUGHVID, and ICBHI to the pediatric subset (age ≤ 5 yr) using each dataset's age metadata. The combined pediatric sample count is documented in the script's §2 output. For the pitch, frame this as:
-> "Our classifier is trained on the fused pediatric subset of Coswara + COUGHVID + ICBHI — the three largest publicly available respiratory-sound datasets with age metadata, filtered to under-fives. Phase 1 of our roadmap is field collection of additional pediatric cough samples in Bangladesh through BRAC clinics, with BMRC ethics review, plus federated fine-tuning with partner hospitals (Flower scaffold in `babypulmo/federated/`) so hospital pediatric ward audio can refine the model without leaving the hospital network."
+No model from these scripts has been trained and released, so **do not say the classifier is trained**. The public datasets do not contain enough clinician-labelled illness recordings from children under 5: Coswara labels COVID status rather than pneumonia, and COUGHVID has no children's pneumonia or croup labels.
 
-This is true and judges respect this kind of honest engineering framing.
+Reliable training needs new recordings from children under 5, labelled by clinicians and collected with ethics approval. Federated training with hospitals (`federated/`) is a scaffold for that stage.
 
 ## Public datasets to cite
 
 - **Coswara** (IISc Bangalore): https://github.com/iiscleap/Coswara-Data
 - **COUGHVID** (EPFL): https://zenodo.org/record/4498364
 - **ICBHI Respiratory Sound Database**: https://bhichallenge.med.auth.gr/
-
-## Validated science citations (for your 1-page summary)
-
-- Sharan, R.V. et al. JAMA Pediatrics 2018 — "Cough sound analysis can rapidly diagnose childhood pneumonia."
-- Porter, P. et al. Nature Scientific Reports 2019 — "Comparison of mathematical algorithms for early diagnosis of pertussis."
-- ResApp Health acquisition by Pfizer, August 2022 — AUD $179M (USD ~$120M).

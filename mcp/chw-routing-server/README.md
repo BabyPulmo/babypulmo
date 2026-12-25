@@ -2,7 +2,7 @@
 
 MCP server exposing CHW geo-routing and district-level load balancing for partner integrations.
 
-**v0 scaffold for prelim demo. Phase 2 BRAC operations integration Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Tools
 

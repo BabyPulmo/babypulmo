@@ -2,6 +2,9 @@
 
 Step-by-step from a fresh machine to a working WhatsApp demo. Total time: ~6 hours active + ~2 hours Colab training (which runs unattended).
 
+> The live site does **not** use Vercel. It runs in Docker on our own server and deploys from `main`
+> (`deploy/DEPLOY-VPS.md`). This page is the alternative setup for a new machine.
+
 ## Hour 0–1: Service accounts (do these in parallel)
 
 | Service | URL | What to get |

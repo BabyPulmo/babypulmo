@@ -7,6 +7,10 @@ including how to obtain every external account you don't have yet.
 
 Companion doc: `TESTING.md` — run the matching test after each step.
 
+> **Update, 26 December 2026:** the site runs on our own server, not Vercel, with a new Supabase
+> project. `/demo` detects coughs in the browser and applies WHO IMCI-based rules. No cough model is
+> trained, and WhatsApp is not connected. `README.md` has the current status; the notes below are history.
+
 ---
 
 ## Track A — demo-critical (no new credentials, ~half a day)
@@ -197,7 +201,7 @@ analytics cell renders a real decision-reason breakdown.
 - Add `public/favicon.ico` + an og-image (the `public/` dir is empty).
 - Fix dead links on `/chw` ("View All Alerts" and "View Full Map" point to `#`).
 - Decide the demo narrative honestly: with no trained model, every voice note
-  classifies as "pneumonia 0.71" (mock). For the finals, demo the *architecture*
+  classifies as "pneumonia 0.71" (mock). For a demo, show the *architecture*
   (deterministic severity, escalation, audit, dashboards) and say the model is in
   training — that matches the repo's own honest-scoring policy.
 
@@ -367,7 +371,7 @@ In the repo's own declared order:
 
 ---
 
-## Suggested order if the finals demo is tomorrow
+## Suggested order if a demo is tomorrow
 
 1. A1 → A2 → A3 → A4 → A5 (half a day; system demos honestly with mock classifier).
 2. B1 (Meta + Modal signups) and B2 (training, unattended) tonight in parallel.

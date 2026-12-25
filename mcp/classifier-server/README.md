@@ -2,7 +2,7 @@
 
 MCP server exposing Baby Pulmo's three runtime primitives — pediatric cough classification, multi-modal severity scoring, and nearest-CHW lookup — to any MCP-capable client (Claude Desktop, Cursor, Continue, hospital EHR integration agents).
 
-**v0 scaffold for prelim demo. Full pilot integration with the BRAC Bogura production endpoint in Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Tools
 

@@ -2,7 +2,7 @@
 
 Second clinical modality alongside cough audio + respiratory rate. When a caregiver also has access to a rural clinic with a backlit panel, the plan is for them to send a smartphone photo of the child's chest X-ray. **WhatsApp does not accept X-rays yet:** a photo arrives as its own message and must first be matched to a cough recording. The TorchXrayVision DenseNet121 model (pretrained on CheXpert + NIH ChestX-ray14) returns pneumonia / consolidation / no-finding probabilities, which feed into the deterministic `decideSeverityMultiModal()` rules table as a hard override.
 
-**v0 scaffold for prelim demo. Full pediatric-subset fine-tune + BMRC ethics protocol + BRAC Bogura pilot Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Files
 
@@ -24,7 +24,7 @@ cxrFinding.pneumoniaProb ≥ 0.6 OR cxrFinding.consolidationProb ≥ 0.6
 
 This is the **highest-precedence override** in the multi-modal severity decision — it fires before the WHO IMCI tachypnea override and before the audio-class rule. Rationale: a positive consolidation on a chest film is more specific than any acoustic signal, and a CXR-positive child needs immediate CHW referral regardless of cough quality.
 
-## Why this matters at finals
+## Why this matters
 
 - 30% of pediatric pneumonia cases have ambiguous cough audio. Adding CXR catches them.
 - Same architectural pattern as the latest published pediatric pneumonia systems (Lakhani & Sundaram 2017, Rajpurkar et al. CheXNet 2017) — moves Baby Pulmo from audio-only to true multi-modal medical AI.

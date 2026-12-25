@@ -17,15 +17,15 @@ Reduce under-5 pediatric pneumonia mortality in rural Bangladesh by providing Wh
 - (Phase 3) Caregiver chest X-ray photo from a backlit panel.
 - (Phase 3) Caregiver voice reply transcribed via Whisper Bangla.
 
-### Outputs
+### Outputs (design target)
 - Bangla audio guidance reply (≤ 10 sec end-to-end).
 - WHO-IMCI-cited Bangla text card to caregiver.
 - (On escalation) CHW alert with audio + GPS + severity + IMCI rationale.
 - Immutable audit_log row for BMRC ethics review.
 
-### Invariants (Kiro: "always true")
+### Invariants (required before any caregiver uses it)
 1. No LLM in the caregiver runtime path.
-2. Every Bangla word the caregiver hears was vetted by a pediatrician.
+2. Every Bangla word the caregiver hears must be approved by a pediatrician. **Not met yet:** the current scripts are drafts (`clinical/README.md`).
 3. WHO IMCI tachypnea criterion is a HARD escalation override.
 4. CHW is always in the loop on `severity = critical` OR `severity = high`.
 5. audit_log is append-only and contains every signal that fed the decision.
@@ -35,7 +35,7 @@ Reduce under-5 pediatric pneumonia mortality in rural Bangladesh by providing Wh
 
 | Decision | Owner | Mechanism |
 |---|---|---|
-| Cough class (6-way) | Wav2Vec2 fine-tune | ML inference, ONNX int8 |
+| Cough class (6-way) | Wav2Vec2 fine-tune (not trained yet) | ML inference, ONNX int8 |
 | Respiratory rate | Signal processing | `lib/respiratory-rate.ts` envelope-peak |
 | Severity | Deterministic table | `decideSeverityMultiModal()` |
 | Recommended action | Deterministic table | `decideSeverityMultiModal()` |
@@ -51,7 +51,7 @@ Reduce under-5 pediatric pneumonia mortality in rural Bangladesh by providing Wh
 2. **Plan** — `~/.claude/plans/*.md` per-task implementation plans.
 3. **Implement** — Claude Code multi-day plan-mode-first sessions.
 4. **Validate** — automated tests + clinician review + BMRC ethics review.
-5. **Observe** — `audit_log` + Grafana + Sentry.
+5. **Observe** — `audit_log`. Monitoring dashboards are not set up.
 
 ### Artifacts
 - Plans: `~/.claude/plans/`

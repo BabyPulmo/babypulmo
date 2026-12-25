@@ -2,7 +2,7 @@
 
 ## The problem
 
-Bangladesh loses ~25,000 children under five to pneumonia every year. **63% of fatal pediatric pneumonia cases never reach a clinician** before death — the family doesn't recognize escalating symptoms, the nearest clinic is too far, and cost/transit barriers are decisive. The bottleneck is **early recognition**, not treatment availability (amoxicillin is cheap and stocked at upazila level).
+Pneumonia is a leading cause of death for children under five in Bangladesh, and many families reach care late: the signs are hard to recognise, the clinic is far, and travel costs money. The bottleneck is **early recognition**, not treatment availability (amoxicillin is cheap and stocked at upazila level).
 
 ## Why WhatsApp + Bangla + voice
 
@@ -14,9 +14,9 @@ Bangladesh loses ~25,000 children under five to pneumonia every year. **63% of f
 
 We do not claim diagnosis. Every output frames as "the cough shows signs of X, see a doctor" — never "your child has X." Mandatory human-in-the-loop: every severe classification escalates to a real CHW with the original audio attached. Same regulatory posture as **ResApp Health** (Pfizer acquired AUD $179M, 2022).
 
-This is why **65% sensitivity is enough**: Baby Pulmo is the upstream filter. Every triggered case routes to a human who makes the actual clinical decision. The cost of a false negative isn't a wrong diagnosis — it's the same "no diagnosis at all" baseline that already costs 25,000 lives/year. False positives are bounded by CHW capacity, which the PostGIS load-balancer manages. See `../submissions/accuracy.md` for the full posture.
+Baby Pulmo is an upstream filter: every triggered case goes to a human who makes the clinical decision. A missed case can still cause harm by falsely reassuring a family, so guidance always says when to seek care, and the acceptable miss rate must be set with clinicians. False positives are bounded by CHW capacity, which the PostGIS load-balancer manages. See `../submissions/accuracy.md` for the full posture.
 
-## Why each stack choice
+## Why each stack choice (the cough model and audio are planned, not deployed)
 
 - **Wav2Vec2-XLSR-53** pretrained — multilingual audio encoder works on Bangla coughs without re-pretraining from scratch.
 - **Fused Coswara + COUGHVID + ICBHI pediatric subset (≤5y)** — South-Asian respiratory data + global volume + age-matched chest sound, three open datasets compose to the deployment population.
@@ -26,4 +26,4 @@ This is why **65% sensitivity is enough**: Baby Pulmo is the upstream filter. Ev
 
 ## Why rules-gated, not LLM-generated, Bangla
 
-The cost of a hallucinated Bangla phrase ("give your child this drug") is a dead child. The cost of a clinician-vetted stock script is that we ship 7 scripts instead of unlimited variety. The trade is obvious. Every word the caregiver hears was reviewed by a pediatrician. This is the entire BMRC ethics review claim. See `babypulmo/ARCHITECTURE.md` §3 for the carve-out documenting where LLMs ARE allowed (never caregiver-facing).
+The cost of a hallucinated Bangla phrase ("give your child this drug") is a dead child. The cost of pre-written scripts is that we ship 7 scripts instead of unlimited variety. The trade is obvious. Every word must be reviewed by a pediatrician before launch; the current scripts are drafts. See `babypulmo/ARCHITECTURE.md` §3 for the carve-out documenting where LLMs ARE allowed (never caregiver-facing).

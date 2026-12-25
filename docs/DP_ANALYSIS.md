@@ -2,7 +2,7 @@
 
 Calibrated Laplace noise on per-district aggregate statistics in the weekly partner CSV export, providing a provable (ε, 0)-differential-privacy guarantee against re-identification of any single caregiver+child interaction.
 
-**v0 scaffold for prelim demo. Production version (OpenDP Rust-backed accountant + audited DP budget tracker) ready for BMRC ethics review Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Why DP on top of pseudonymization
 
@@ -39,7 +39,7 @@ Laplace is exact (ε, 0)-DP. Gaussian is (ε, δ)-DP with a δ > 0 failure proba
 
 - **Re-identification of an active escalation** is prevented by the in-flight encryption + RLS-restricted GPS access in the production webhook — not by this DP layer.
 - **Federated learning gradients** are protected by a separate DP noise layer in `federated/flower-server.py` (gradient clipping + Gaussian noise, DP-SGD style). Different ε budget; see that file's roadmap.
-- **Stock Bangla script content** is public (clinician-vetted), not PII — no DP needed.
+- **Stock Bangla script content** is fixed text, not PII — no DP needed.
 
 ## Smoke test
 

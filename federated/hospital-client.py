@@ -13,7 +13,7 @@
 #   • DP noise applied to weight deltas (Phase 3D scaffold integration).
 #   • TLS-pinned connection to the Flower server.
 #
-# v0 scaffold for prelim demo. Full BMRC ethics review + JBFH pilot Q4 2026.
+# Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.
 
 import flwr as fl
 import numpy as np

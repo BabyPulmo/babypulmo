@@ -2,7 +2,7 @@
 
 MCP server exposing the WHO IMCI + Bangladesh DGHS pediatric respiratory knowledge base — same pgvector index, same Anthropic-style Contextual RAG retrieval (per-chunk situating prefix) Baby Pulmo's production webhook uses.
 
-**v0 scaffold for prelim demo. Full pilot integration in BRAC Bogura Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Tools
 

@@ -2,7 +2,7 @@
 
 Local-LLM scaffold for CHW field-tablet investigation of the pending escalation queue when network connectivity drops (common in rural upazila during monsoon season).
 
-**v0 scaffold for prelim demo. Full Phase 2 CHW tablet pilot rollout in BRAC Bogura Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Clinical posture (read first)
 

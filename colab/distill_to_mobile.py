@@ -18,8 +18,7 @@
 #   5. Export student → ONNX → GGUF Q4_K_M via llama.cpp's `convert_audio.py`
 #      (or `ggml-quantize` for a pure-audio path).
 #
-# v0 scaffold for prelim demo. Phase 3 full distillation pipeline + Android
-# wrapper + on-device accuracy regression suite in Q3 2026.
+# Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.
 
 # %%
 """

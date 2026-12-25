@@ -26,4 +26,4 @@ open http://localhost:5678
 
 ## v0 scaffold disclosure
 
-Only `brac-weekly-export.json` is ready as a JSON file. The other two are documented as planned and will ship before the BRAC Bogura pilot Q3 2026.
+Only `brac-weekly-export.json` is ready as a JSON file. The other two are planned. No workflow is running, and no partner has agreed to receive exports.

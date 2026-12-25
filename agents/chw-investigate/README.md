@@ -2,7 +2,7 @@
 
 Read-only investigation agent powering the CHW investigation dashboard at `/chw/investigate`. CHWs type natural-language questions about the escalation queue ("show me Bogura pneumonia cases last week with confidence < 0.6") and the agent decomposes the question into a planned SQL query over `audit_log` + an IMCI RAG retrieval + a Bangla summary.
 
-**v0 scaffold for prelim demo. Full read-only RLS enforcement + statement-timeout + Phase 2 production wiring in Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Pipeline
 
