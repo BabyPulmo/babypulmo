@@ -20,11 +20,22 @@ interface AnalyticsRow {
 
 export default function AuditAnalytics() {
   const [rows, setRows] = useState<AnalyticsRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [noExport, setNoExport] = useState(false);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
+        // Check for an export first: DuckDB is a large download.
+        const manifestRes = await fetch("/api/docs/audit-manifest");
+        if (manifestRes.status === 404) {
+          setNoExport(true);
+          return;
+        }
+        if (!manifestRes.ok) throw new Error("audit manifest unavailable");
+        const manifest = (await manifestRes.json()) as { url?: string };
+        if (!manifest.url) throw new Error("audit manifest missing url");
+
         // Lazy-load duckdb-wasm so SSR doesn't try to bundle it.
         const duckdb = await import("@duckdb/duckdb-wasm");
         const JSDELIVR_BUNDLES = duckdb.getJsDelivrBundles();
@@ -37,11 +48,6 @@ export default function AuditAnalytics() {
         const db = new duckdb.AsyncDuckDB(logger, worker);
         await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
         URL.revokeObjectURL(worker_url);
-
-        const manifestRes = await fetch("/api/docs/audit-manifest");
-        if (!manifestRes.ok) throw new Error("audit manifest missing");
-        const manifest = (await manifestRes.json()) as { url?: string };
-        if (!manifest.url) throw new Error("audit manifest missing url");
 
         const conn = await db.connect();
         await conn.query(`CREATE TABLE audit AS SELECT * FROM read_parquet('${manifest.url}');`);
@@ -58,22 +64,29 @@ export default function AuditAnalytics() {
         }));
         setRows(arr);
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        console.error("[docs analytics]", e);
+        setError(true);
       }
     })();
   }, []);
 
+  if (noExport) {
+    return (
+      <p className="rounded-md border border-zinc-200 bg-white p-4 text-sm">
+        No analytics yet. This section will show how screening decisions were made once the first
+        audit export has run.
+      </p>
+    );
+  }
   if (error) {
     return (
-      <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm">
-        Analytics unavailable: {error}. The Parquet exporter at{" "}
-        <code>scripts/export-audit-parquet.ts</code> needs to run at least once for this cell to
-        light up; in production it runs on a nightly schedule.
-      </div>
+      <p className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm">
+        Analytics could not be loaded. Please try again later.
+      </p>
     );
   }
   if (!rows) {
-    return <p className="text-sm text-zinc-500">Loading DuckDB-WASM…</p>;
+    return <p className="text-sm text-zinc-500">Loading analytics…</p>;
   }
   const total = rows.reduce((a, b) => a + b.count, 0);
   return (
