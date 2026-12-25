@@ -6,9 +6,8 @@
 //   • 0–2 months   ≥ 60 breaths/min
 //   • 2–12 months  ≥ 50 breaths/min
 //   • 12–60 months ≥ 40 breaths/min
-// A child meeting tachypnea criteria + a non-healthy cough class is high-
-// confidence pneumonia even when the acoustic classifier's confidence is
-// borderline. This is the multi-modal lift over an audio-only system.
+// A coughing child who meets these criteria is escalated whatever the acoustic
+// classifier says (lib/claude.ts::decideSeverityMultiModal).
 //
 // Algorithm:
 //   1. Bandpass 100–800 Hz on the PCM signal (breathing energy band).

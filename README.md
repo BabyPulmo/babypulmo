@@ -27,7 +27,9 @@ The planned classifier is a Wav2Vec2-XLSR-53 model with **6 classes** (`healthy 
 
 Severity is decided by **fixed rules, not by an AI model** (`lib/claude.ts::decideSeverityMultiModal`). The rules take the cough class and confidence, the respiratory rate, the child's age and, optionally, a chest X-ray finding. Reference text comes from a 10-passage sample of WHO IMCI guidance (`supabase/seed_imci.sql`, `lib/rag.ts`). Bangla guidance comes from pre-written scripts and is **never generated at runtime**.
 
-**Known limitation:** fast breathing does not yet raise the severity when the cough is classed as normal. This must be fixed before any clinical use.
+Fast breathing for the child's age **always** alerts a health worker, whatever the cough sounds like.
+
+**Known limitation:** breathing rate is counted from sound peaks in the recording, so repeated coughs can be counted as breaths and cause false alarms. The counter has not been validated against a clinician's count.
 
 ## §3 Carve-out — where LLMs ARE allowed (and why caregivers still never see one)
 

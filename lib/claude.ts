@@ -65,11 +65,11 @@ export function decideSeverity(c: ClassificationResult): SeverityDecision {
 // Multi-modal decision — audio class + respiratory rate + child profile +
 // optional CXR. Hard overrides (highest precedence first):
 //   1. CXR pneumonia or consolidation ≥ 0.6 → CRITICAL
-//   2. WHO IMCI tachypnea + respiratory class + conf ≥ 0.3 → CRITICAL
+//   2. WHO IMCI fast breathing → always escalates, whatever the cough class:
+//        respiratory class with conf ≥ 0.3 → CRITICAL, anything else → HIGH
 //   3. else → audio_class rules table
-// Both overrides preserve the BMRC-reviewed false-positive-tolerant bias
-// (smoke detector logic — false alarm = CHW visit ($14); false negative =
-// missed child death).
+// Both overrides accept false alarms on purpose: a false alarm costs a CHW
+// visit, a miss can cost a child's life.
 export function decideSeverityMultiModal(
   input: MultiModalInput
 ): SeverityDecision {
@@ -88,25 +88,21 @@ export function decideSeverityMultiModal(
     };
   }
 
-  // Tachypnea override: applies only to non-healthy classes (we don't want
-  // a fast-breathing healthy child to escalate — they were just running).
-  // For pneumonia / bronchiolitis / croup classes, tachypnea + any
-  // confidence ≥ 0.3 → critical escalation, even below the normal 0.5 gate.
-  const respiratoryClasses: CoughClass[] = [
-    "pneumonia",
-    "bronchiolitis",
-    "croup"
-  ];
-
+  // Tachypnea override. Under WHO IMCI, a child with a cough and fast breathing
+  // is classified as pneumonia however the cough sounds, so a "normal", unclear
+  // or low-confidence audio result must never cancel it. The audio class only
+  // decides how urgent the escalation is.
   if (
     input.breathsPerMin !== null &&
-    meetsTachypneaCriteria(input.breathsPerMin, input.profile.ageMonths) &&
-    respiratoryClasses.includes(input.classification.class) &&
-    input.classification.confidence >= 0.3
+    meetsTachypneaCriteria(input.breathsPerMin, input.profile.ageMonths)
   ) {
+    const respiratoryClasses: CoughClass[] = ["pneumonia", "bronchiolitis", "croup"];
+    const audioAgrees =
+      respiratoryClasses.includes(input.classification.class) &&
+      input.classification.confidence >= 0.3;
     return {
       mustEscalate: true,
-      severity: "critical",
+      severity: audioAgrees ? "critical" : "high",
       recommendedAction: "see_chw_now",
       reason: "tachypnea_override"
     };
