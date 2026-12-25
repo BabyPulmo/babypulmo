@@ -83,7 +83,7 @@ https://github.com/BabyPulmo/babypulmo/settings/actions/runners — should list 
 
 Three ways the workflow can fire:
 
-**A. Auto on push to main** (the default — every commit Ferdous, Faiyad, Shanta, Abdullah push triggers a deploy):
+**A. Auto on push to main** (the default — every commit the team pushes triggers a deploy):
 ```bash
 # From anywhere — push a commit to main:
 git push origin main

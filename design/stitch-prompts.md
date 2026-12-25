@@ -195,7 +195,7 @@ LAYOUT:
 
 9. AUDIT LOG — illustrated panel showing a sample audit row: timestamp, caregiver phone (last 4 digits only), classification, confidence, IMCI chunk IDs, CHW dispatched, model version. "Immutable. Required for BMRC ethics review."
 
-10. TEAM & ADVISORS — 5 photo-cards grid: Ferdous (Lead), Faiyad (Backend, NRB Canada), Shanta (UI + Presentation), Abdullah (Business + Data), Dr. Saadi (Clinical Advisor — pending). Each card: name, role, 1-line bio.
+10. TEAM & ADVISORS — 4 photo-cards grid: Ferdous (Lead), Faiyad (Backend, NRB Canada), Shanta (UI + Presentation), Dr. Saadi (Clinical Advisor — pending). Each card: name, role, 1-line bio.
 
 11. ROADMAP — horizontal Gantt-style timeline.
    May 2026: Preliminary submission
@@ -225,8 +225,8 @@ LAYOUT:
    h1 "Built in Dhaka, Bangladesh"
    Subtitle slate-700: "4 builders + 1 clinical advisor."
 
-3. CORE TEAM GRID — 4 photo cards, equal size, 2-col on tablet, 4-col on desktop.
-   Each card: square photo placeholder (use Bangla initial in pulmo-500 circle if no photo), name (text-xl bold), role (text-sm uppercase pulmo-500), short bio (3 sentences slate-700), country flag badge, role-tag chip (Leader / Backend / UI / Business).
+3. CORE TEAM GRID — 3 photo cards, equal size, 2-col on tablet, 3-col on desktop.
+   Each card: square photo placeholder (use Bangla initial in pulmo-500 circle if no photo), name (text-xl bold), role (text-sm uppercase pulmo-500), short bio (3 sentences slate-700), country flag badge, role-tag chip (Leader / Backend / UI).
 
    Names + roles + countries:
    • Engr Md Ferdous Alam — Team Leader / Project Coordinator — 🇧🇩 Bangladesh
@@ -235,8 +235,6 @@ LAYOUT:
      Bio: "Bangladeshi-Canadian software engineer specializing in data pipelines and ML deployment. Owns Wav2Vec2 training, WHO IMCI corpus indexing, Meta WhatsApp Cloud API integration."
    • Shanta Khatun — UI/UX / Frontend + Presentation Lead — 🇧🇩 Bangladesh (Female)
      Bio: "Designer and front-end engineer. Owns visual identity, the /docs portal, and the investor-deck storytelling. Believes a 60-year-old mother in Bogura should never need a manual."
-   • Abdullah Al Masum — Business Analyst / Data Scientist — 🇧🇩 Bangladesh
-     Bio: "Owns the unit economics, pilot partnerships (BRAC, icddr,b, Smiling Sun), and Coswara dataset analysis. Translates clinical impact into pitch-deck numbers."
 
 4. CLINICAL ADVISOR — separate spotlight card (full-width, pulmo-500 left border).
    Photo placeholder + name "Dr. Al Muktafi Saadi, MBBS, PGT (Pediatrics), PGPN (Boston, USA)"
