@@ -113,7 +113,6 @@ export default async function DocsPage() {
           <li>Ferdous Alam — founder, lead engineer, deployment (Bangladesh)</li>
           <li>Faiyad Irfan Hares — backend & ML engineering (Canada / NRB)</li>
           <li>Shanta Khatun — UI, video, design (Bangladesh, female member)</li>
-          <li>Abdullah Al Masum — business, data engineering (Bangladesh)</li>
           <li>Dr. Al Muktafi Saadi — pediatrician, proposed clinical advisor (not yet confirmed)</li>
         </ul>
       </Section>
