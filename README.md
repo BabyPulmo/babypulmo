@@ -15,7 +15,7 @@ Last checked 26 December 2026. Baby Pulmo is a working prototype. It is **not ye
 | WhatsApp screening | Built, not connected | Needs WhatsApp credentials and a screening model (`app/api/webhook/whatsapp/route.ts`) |
 | Bangla guidance | Draft | Text works; the scripts still need clinician review and audio is not enabled (`clinical/README.md`) |
 | Health worker dashboard | Demo data | Shows live demo alerts; the map and login are not built (`app/chw/page.tsx`) |
-| Health worker investigation agent | Prototype | Answers from one sample case, not real records (`agents/chw-investigate/graph.ts`) |
+| Health worker investigation agent | Prototype | Answers from one sample case, not real records, and searches the sample guidance (`agents/chw-investigate/graph.ts`) |
 | Audit analytics | Not running | The export exists but is not scheduled (`scripts/export-audit-parquet.ts`) |
 | Chest X-ray, voice onboarding, federated learning, offline mobile | Scaffolds | Code only; nothing is deployed |
 
@@ -78,11 +78,11 @@ flowchart LR
 | User Interaction | Meta WhatsApp Cloud API (direct) | Built; not connected |
 | Audio Preprocessing | YAMNet cough detection in the browser; server-side processing planned | Used in the web demo. Detects the sound of a cough, not illness |
 | AI Intelligence | Wav2Vec2-XLSR-53 → int8 ONNX (6 classes) | Planned; not deployed. Optional chest X-ray model is a scaffold |
-| Knowledge Retrieval | Supabase Postgres, 10 sample WHO IMCI passages | Keyword lookup today; vector and hybrid search need the full corpus |
+| Knowledge Retrieval | Supabase Postgres, 10 sample WHO IMCI passages | Search by meaning works on the samples; the full handbook is not loaded |
 | Decision Layer | Deterministic multi-modal severity table | **No LLM at runtime.** CXR override → tachypnea override → audio-class → fail-closed. Draft stock Bangla scripts. |
 | Agent Orchestration | PostGIS Haversine | Nearest-CHW lookup; uses a default Bogura location until caregiver location is collected |
 | Data Infrastructure | Supabase Postgres + append-only audit_log + Parquet export | Hosted in the EU (Ireland). Export is not scheduled yet. |
-| Deployment | Docker on a VPS + Supabase; Modal CPU + GCP TTS planned | Estimated ~$0.003 per interaction. 3 MCP servers built for partner systems. |
+| Deployment | Docker on a VPS + Supabase; Modal CPU + GCP TTS planned | Estimated ~$0.003 per interaction. 3 MCP servers online for partner systems, none connected yet ([how to use them](mcp/README.md)). |
 
 ## Quick start
 
@@ -146,6 +146,8 @@ babypulmo/
 │   ├── respiratory-rate.ts                    # Envelope-peak BPM + WHO IMCI tachypnea (Phase 0)
 │   ├── cxr-vision.ts                          # TorchXrayVision DenseNet121 client (Phase 3A)
 │   ├── whisper.ts                             # Bangla onboarding ASR client + age parser (Phase 2F+3E)
+│   ├── guidance-search.ts                     # Search by meaning over the sample passages
+│   ├── mcp-public.ts                          # The 3 MCP servers hosted at /api/mcp/<name>
 │   ├── rag.ts                                 # Contextual RAG + Hybrid Search + Cohere rerank
 │   ├── claude.ts                              # decideSeverityMultiModal (CXR / tachypnea / audio overrides)
 │   ├── tts.ts                                 # GCP Bangla TTS + content-hash cache + stock library
@@ -153,7 +155,7 @@ babypulmo/
 │   ├── escalation.ts                          # PostGIS nearest-CHW routing
 │   ├── audit.ts                               # Append-only audit log writer
 │   └── types.ts                               # ChildProfile, MultiModalInput, CxrSignal, etc.
-├── mcp/                                       # Phase 2 — 3 MCP servers BUILT (stdio, TypeScript)
+├── mcp/                                       # Earlier local versions of the MCP servers (stdio)
 │   ├── classifier-server/                     #   classify_cough, score_severity, find_nearest_chw
 │   ├── imci-rag-server/                       #   query_imci, query_imci_contextual, list_imci_sections, get_dosing
 │   └── chw-routing-server/                    #   nearest_chw, chw_load_balance

@@ -318,7 +318,7 @@ ROADMAP step.
 |---|---|---|
 | Real cough classification (`/api/classify` returns non-mock) | Modal endpoint + trained ONNX | B2–B4 |
 | Real Bangla TTS audio reply (not text-only) | `GCP_TTS_API_KEY` | B6 |
-| Real vector RAG (`match_imci_chunks` with real embeddings) | `OPENAI_API_KEY` + ingest run | B5 |
+| Real vector RAG (`match_imci_chunks` with real embeddings) | `OPENAI_API_KEY` or `OPENROUTER_API_KEY` + `pnpm run embed:guidance` | B5 |
 | Differentiated severity + real guidance text | `SEVERITY_RULES_JSON` + `STOCK_BANGLA_JSON` populated | A4 / B8 |
 | **The full WhatsApp voice-note flow** | Meta WhatsApp Cloud API app + public URL | B1 + B7 |
 

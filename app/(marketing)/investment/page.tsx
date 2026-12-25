@@ -27,15 +27,15 @@ const AI = [
     tone: "bg-pulmo-green text-white",
     items: [
       ["Cough detection", "YAMNet runs in the browser. The recording never leaves the device."],
-      ["Health worker assistant", "A LangGraph agent answers questions in Bangla, using one sample case."]
+      ["Health worker assistant", "A LangGraph agent answers questions in Bangla, using one sample case."],
+      ["Guidance search", "Retrieval (RAG) finds passages by meaning, in English or Bangla. 10 samples so far."]
     ]
   },
   {
-    status: "Built, not in use yet",
+    status: "Online, no partner yet",
     tone: "bg-pulmo-gold text-pulmo-deep",
     items: [
-      ["WHO guidance search", "Retrieval (RAG) over 10 sample passages."],
-      ["Three MCP servers", "Let partner systems use our rules and health worker routing."]
+      ["Three MCP servers", "Partner systems and AI assistants can use our rules, guidance search and a demo of health worker routing."]
     ]
   },
   {

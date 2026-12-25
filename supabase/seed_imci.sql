@@ -99,7 +99,7 @@ as $$
   join imci_chunks c on c.id = x.id;
 $$;
 
--- Sample IMCI chunks (without embeddings — populate via ingest script).
+-- Sample IMCI chunks (without embeddings: run `pnpm run embed:guidance` afterwards).
 -- These are paraphrased from WHO IMCI public materials for demo purposes only.
 insert into imci_chunks (source, title, age_range, body) values
   ('who_imci', 'Pneumonia: Severe — Chest Indrawing Signs', '2m-5y',
@@ -112,7 +112,7 @@ insert into imci_chunks (source, title, age_range, body) values
    'A child with wheezing should be assessed for asthma. If recurrent wheezing or first episode with no respiratory distress, give a trial of inhaled bronchodilator and reassess after 15-30 minutes. Severe wheeze with chest indrawing requires referral.'),
   ('who_imci', 'Stridor and Severe Croup', '2m-5y',
    'A child with stridor when calm has severe croup. Treat with single dose oral dexamethasone or inhaled budesonide. If severe respiratory distress with stridor, refer urgently to hospital for nebulized adrenaline.'),
-  ('who_imci', 'Pertussis (Whooping Cough) Suspect', '0-5y',
+  ('who_imci', 'Pertussis (Whooping Cough) Suspect', 'all',
    'Paroxysmal cough with inspiratory whoop, post-tussive vomiting, or apnoea in infants suggests pertussis. Give macrolide antibiotic (azithromycin or erythromycin). Infants under 6 months with apnoea require hospital admission. Notify public health for contact tracing.'),
   ('bd_dghs', 'Bangladesh DGHS — Pneumonia Treatment Protocol', '2m-5y',
    'According to Bangladesh DGHS Standard Treatment Guidelines, all children with pneumonia should receive oral amoxicillin 40mg/kg BD for 5 days. Severe pneumonia cases must be referred to upazila health complex or higher. Community health workers are authorized to give the first dose and refer.'),

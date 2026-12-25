@@ -10,6 +10,7 @@
     "type-check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "ingest:imci": "tsx --env-file-if-exists=.env.local scripts/ingest_imci.ts",
+    "embed:guidance": "tsx --env-file-if-exists=.env.local scripts/embed-guidance.ts",
     "submit:templates": "tsx --env-file-if-exists=.env.local scripts/submit-templates.ts"
   },
   "dependencies": {

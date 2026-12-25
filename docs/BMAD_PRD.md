@@ -58,7 +58,7 @@ Status: **severity rules built** (`lib/claude.ts::decideSeverityMultiModal`). Th
 Status: **code built, 10 sample passages loaded** (`supabase/seed_imci.sql`, `lib/rag.ts` Contextual + Hybrid Search + Cohere reranker; `scripts/build-contextual-chunks.ts`).
 
 ### Epic 3 — MCP server primitives
-Status: **built, not used by a partner** (`mcp/classifier-server/`, `mcp/imci-rag-server/`, `mcp/chw-routing-server/`).
+Status: **online, not used by a partner** (`lib/mcp-public.ts`, `mcp/README.md`).
 
 ### Epic 4 — CHW investigation tooling
 Status: **Phase 2 scaffold** (`agents/chw-investigate/`, `app/chw/investigate/page.tsx`, `chw-mobile/`).
