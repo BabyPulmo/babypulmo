@@ -3,8 +3,8 @@ import { graph } from "@/agents/chw-investigate/graph";
 import { rateLimit } from "@/lib/rate-limit";
 
 // CHW Investigation API — drives the LangGraph agent in
-// agents/chw-investigate/graph.ts. The agent answers from one sample case and never
-// touches the database. Questions are not recorded.
+// agents/chw-investigate/graph.ts. The agent answers from one sample case and
+// reads only the sample guidance passages. Questions are not recorded.
 
 export const runtime = "nodejs";
 

@@ -107,7 +107,7 @@ Baby Pulmo implements all 8 layers of a standard AI-native reference architectur
 | 1. User Interaction | Meta WhatsApp Cloud API direct | `lib/whatsapp.ts`, `app/api/webhook/whatsapp/route.ts` |
 | 2. Application Logic | Next.js 14 App Router, Docker on a VPS | `app/api/*/route.ts` |
 | 3. AI Intelligence | Planned Wav2Vec2-XLSR classifier → int8 ONNX, not deployed; YAMNet cough detection (sound only, not illness) runs in the browser for the web demo | `colab/train_wav2vec2.py`, `colab/deploy_modal.py`, `lib/classifier.ts`, `lib/cough-detector.ts` |
-| 4. Knowledge Retrieval | 10 sample WHO IMCI passages in Supabase; keyword lookup today, vector search once embedded | `lib/rag.ts`, `supabase/seed_imci.sql` |
+| 4. Knowledge Retrieval | 10 sample WHO IMCI passages in Supabase; search by meaning | `lib/guidance-search.ts`, `lib/rag.ts`, `supabase/seed_imci.sql` |
 | 5. Decision / Reasoning | Multi-modal rules-gated severity (audio class + respiratory rate + ChildProfile) + draft stock Bangla scripts (awaiting clinician review); WHO IMCI tachypnea override | `lib/claude.ts` (`decideSeverityMultiModal`), `lib/respiratory-rate.ts` (`meetsTachypneaCriteria`), `lib/tts.ts` (`STOCK_BANGLA`) |
 | 6. Agent Orchestration | Nearest-CHW routing + alert dispatch | `lib/escalation.ts`, `supabase/schema.sql` (find_nearest_chw) |
 | 7. Data Infrastructure | Supabase Postgres + Storage + PostGIS + append-only audit log + Parquet exporter, not scheduled yet (DuckDB-WASM analytics on `/docs`) | `supabase/schema.sql`, `lib/audit.ts`, `lib/supabase.ts`, `scripts/export-audit-parquet.ts`, `app/docs/sections/AuditAnalytics.tsx` |
@@ -122,7 +122,7 @@ LLMs and other models are allowed in these places, none of which touch the careg
 1. **Build-time only** (Claude Code, AI-DLC frameworks, LangGraph eval generator in `agents/langgraph-eval/`) — developer productivity. Never reaches production runtime.
 2. **One-shot ingest** (Claude → Contextual RAG prefix generation in `scripts/build-contextual-chunks.ts`; OpenAI → text-embedding-3-large ingest; Whisper → caregiver onboarding age transcript) — runs once per protocol update or once per caregiver onboarding, never in the cough → severity decision path.
 3. **CHW-side investigation tooling** (`agents/chw-investigate/` + `app/chw/investigate/page.tsx` driven by Ollama / Qwen2.5 in `chw-mobile/`) — CHWs are trained health professionals registered with Bangladesh DGHS; their tools may use LLMs to summarize queues and surface IMCI references. The current prototype answers from one sample case and does not query the database; outputs never reach the caregiver WhatsApp surface.
-4. **Partner-system MCP exposure** (`mcp/classifier-server/`, `mcp/imci-rag-server/`, `mcp/chw-routing-server/`) — third-party clinical assistants (hospital EHR agents, telemedicine apps) consume our primitives. The MCP tools wrap the same deterministic functions the production webhook uses; no LLM is introduced into our decision path.
+4. **Partner-system MCP exposure** (hosted at `/api/mcp/rules`, `/api/mcp/guidance` and `/api/mcp/routing`, see `mcp/README.md`) — third-party clinical assistants (hospital EHR agents, telemedicine apps) consume our primitives. The MCP tools wrap the same deterministic functions the production webhook uses; no LLM is introduced into our decision path.
 5. **Federated learning** (`federated/`) — aggregation server only sees gradient deltas, never raw audio.
 6. **Multi-modal vision** (`lib/cxr-vision.ts` + `colab/cxr_vision_modal.py`) — TorchXrayVision DenseNet121 is a discriminative vision model, not an LLM; its findings feed the same deterministic severity rules table.
 
@@ -176,14 +176,14 @@ lib/
   escalation.ts                        → find_nearest_chw via PostGIS
   audit.ts                             → append-only audit_log writer
 
-mcp/                                   # Phase 1C + 2A — 3 MCP servers BUILT
+mcp/                                   # Earlier local versions; the hosted servers are in lib/mcp-public.ts
   classifier-server/                   → classify_cough, score_severity, find_nearest_chw (stdio, TypeScript)
   imci-rag-server/                     → query_imci, query_imci_contextual, list_imci_sections, get_dosing
   chw-routing-server/                  → nearest_chw, chw_load_balance
 
 agents/                                # LangGraph StateGraphs (build-time + CHW-side; never caregiver-facing)
   langgraph-eval/                      → synthetic eval-case generator
-  chw-investigate/                     → CHW investigation dashboard prototype (one sample case, no database access)
+  chw-investigate/                     → CHW investigation dashboard prototype (one sample case; reads only the sample guidance)
 
 federated/                             # Phase 3B — Flower federated learning scaffold
   flower-server.py                     → FedAvg aggregation

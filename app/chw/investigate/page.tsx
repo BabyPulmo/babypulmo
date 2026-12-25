@@ -5,18 +5,19 @@
 // like "show me Bogura pneumonia cases last week with confidence < 0.6";
 // the agent decomposes → SQL → IMCI RAG → Bangla summary.
 //
-// Prototype: the agent answers from one canned row and never touches the database.
+// Prototype: the case is one canned row; only the guidance search reads the database.
 // Caregiver runtime path remains deterministic + LLM-free.
 
 "use client";
 
 import { useState } from "react";
+import type { GuidancePassage } from "@/lib/guidance-search";
 
 interface InvestigationResult {
   question: string;
   plannedSql?: string;
   sqlResult?: Array<Record<string, unknown>>;
-  imciContext?: string;
+  guidance?: GuidancePassage[];
   summary?: string;
 }
 
@@ -56,7 +57,7 @@ export default function InvestigatePage() {
       </p>
       <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
         Sample data only. Every question is answered from the same example case, not from real
-        records. Your question is sent to an outside AI service, so do not enter patient details.
+        records. The guidance search is real. Your question is sent to an outside AI service, so do not enter patient details.
       </p>
 
       <div className="mt-6 space-y-3">
@@ -80,16 +81,36 @@ export default function InvestigatePage() {
 
       {result && (
         <section className="mt-8 space-y-6">
+          {!result.summary && (
+            <p className="rounded-md border p-4 text-sm text-zinc-700">
+              The Bangla summary is not available right now. Please try again in a minute.
+            </p>
+          )}
           {result.summary && (
             <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4">
               <h2 className="text-sm font-semibold text-emerald-900">Summary (Bangla)</h2>
               <p className="mt-2 whitespace-pre-wrap text-sm">{result.summary}</p>
             </div>
           )}
-          {result.imciContext && (
+          {result.guidance && (
             <div className="rounded-md border p-4">
-              <h2 className="text-sm font-semibold">IMCI context</h2>
-              <p className="mt-1 text-sm text-zinc-700">{result.imciContext}</p>
+              <h2 className="text-sm font-semibold">Guidance found for your question</h2>
+              <p className="mt-1 text-sm text-zinc-600">
+                Searched by meaning across 10 sample passages from WHO, DGHS and UNICEF material. Not
+                reviewed by a clinician, so do not use them to treat a patient.
+              </p>
+              {result.guidance.length === 0 && (
+                <p className="mt-3 text-sm text-zinc-700">No matching guidance was found.</p>
+              )}
+              <ul className="mt-3 space-y-3">
+                {result.guidance.map((g) => (
+                  <li key={g.title} className="border-t pt-3">
+                    <p className="text-sm font-medium">{g.title}</p>
+                    <p className="mt-1 text-sm text-zinc-700">{g.body}</p>
+                    <p className="mt-1 text-xs text-zinc-500">Match score {g.similarity.toFixed(2)}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           {result.plannedSql && (
