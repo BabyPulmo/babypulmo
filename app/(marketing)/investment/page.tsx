@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/investment" }
 };
 
-const SLIDES = ["Introduction", "The problem", "The solution", "Live demo", "The AI", "Why invest", "Roadmap", "The ask"];
+const SLIDES = ["Introduction", "The problem", "The solution", "Live demo", "The AI", "Why invest", "Roadmap", "The return", "The ask"];
 
 const STEPS = [
   { title: "Hear", body: "AI in the browser checks that the recording contains a cough." },
@@ -60,6 +60,13 @@ const ROADMAP = [
   { title: "WhatsApp pilot", body: "Ethics approval, then a small supervised pilot of the WHO-based check.", proof: "Children checked and referred" },
   { title: "Labelled recordings", body: "Collect coughs from children under 5, labelled by clinicians.", proof: "A dataset fit for training" },
   { title: "Illness model", body: "Train the model and test it on recordings it has never heard.", proof: "Measured accuracy" }
+];
+
+// Example: $1.5M buys 15% ($10M valuation). Each later funding round shrinks that share by a fifth.
+const RETURNS = [
+  { outcome: "The company fails", detail: "A real possibility at this stage", receives: "$0", multiple: "0x", yearly: "All money lost" },
+  { outcome: "Sold for $30 million", detail: "After one more funding round", receives: "$3.6 million", multiple: "2.4x", yearly: "About 13% a year" },
+  { outcome: "Sold for $120 million", detail: "After two more funding rounds", receives: "$11.5 million", multiple: "7.7x", yearly: "About 34% a year" }
 ];
 
 const ASK = [
@@ -222,6 +229,46 @@ export default function InvestmentPage() {
         <p className="mt-12 max-w-3xl text-lg text-slate-700">
           Today we have no trained illness model, no clinical results and no signed partner. This plan
           is how we change that.
+        </p>
+      </Slide>
+
+      <Slide className="bg-pulmo-surface">
+        <h2 className={`${HEADING} max-w-4xl`}>What an investor could earn</h2>
+        <p className="mt-4 max-w-3xl text-lg text-slate-700">
+          Example: $1.5 million invested for a 15% share, with a sale after 7 years.
+        </p>
+        <table className="mt-6 w-full text-left">
+          <thead className="text-base text-slate-700">
+            <tr>
+              <th scope="col" className="pb-3 pr-4 font-semibold">Outcome</th>
+              <th scope="col" className="hidden pb-3 pr-4 font-semibold sm:table-cell">Investor receives</th>
+              <th scope="col" className="pb-3 font-semibold">Return</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RETURNS.map((o) => (
+              <tr key={o.outcome} className="border-t border-slate-300 align-top">
+                <th scope="row" className="py-4 pr-4 font-normal">
+                  <span className="block text-xl font-bold sm:text-2xl">{o.outcome}</span>
+                  <span className="text-base text-slate-700">{o.detail}</span>
+                  <span className="block text-base text-slate-700 sm:hidden">Investor receives {o.receives}</span>
+                </th>
+                <td className="hidden py-4 pr-4 text-2xl font-bold sm:table-cell">{o.receives}</td>
+                <td className="py-4">
+                  <span className="block text-3xl font-bold leading-none text-pulmo-blue sm:text-4xl">{o.multiple}</span>
+                  <span className="mt-1 block text-base text-slate-700">{o.yearly}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-6 max-w-3xl text-lg text-slate-700">
+          We expect health programmes and NGOs to pay, not families. At $2 per child a year, 250,000
+          children would bring in $500,000 a year.
+        </p>
+        <p className="mt-3 max-w-3xl text-base text-slate-700">
+          These are examples, not forecasts or an offer. We have no revenue yet. Each later funding
+          round is assumed to reduce the investor&apos;s share by a fifth.
         </p>
       </Slide>
 
