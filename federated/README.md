@@ -2,7 +2,7 @@
 
 Flower-based federated learning so partner hospitals (Japan Bangladesh Friendship Hospital, Dhaka Shishu Hospital, BRAC Bogura) can fine-tune the Wav2Vec2 pediatric cough classifier on **their pediatric ward audio** without that audio ever leaving the hospital network.
 
-**v0 scaffold for prelim demo. JBFH pilot deployment Q4 2026, pending BMRC ethics review + hospital-IT integration.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Why this is the right architecture
 
@@ -58,4 +58,4 @@ Server prints aggregated F1 + pneumonia-sensitivity at the end of the round.
 
 ## Form claim
 
-Competition forms' Open Source AI Tools / Privacy & compliance / Evaluation sections now cite Flower + federated learning. Production rollout is honestly disclosed as Q4 2026 pending BMRC approval — no overclaim.
+No hospital has joined, and no federated training has been run.

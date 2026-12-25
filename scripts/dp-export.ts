@@ -13,7 +13,7 @@
 // Reference: OpenDP / Google dp-accounting library + the Differential
 // Privacy: A Primer for Public Health (Wood et al. 2018) literature.
 //
-// v0 scaffold for prelim demo. Production version uses OpenDP's
+// Prototype scaffold. Production version uses OpenDP's
 // Rust-backed accountant + audited DP budget tracker for BMRC review.
 
 import { supabaseAdmin } from "../lib/supabase";

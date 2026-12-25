@@ -2,7 +2,7 @@
 
 Wraps the distilled MobileNetV3 student (from `colab/distill_to_mobile.py`) for on-device Android inference via llama.cpp GGUF Q4_K_M, targeted at CHW field tablets in low-connectivity rural upazila.
 
-**v0 scaffold for prelim demo. Full Android wrapper + on-device accuracy regression suite Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Pipeline
 
@@ -41,6 +41,6 @@ Wav2Vec2-XLSR int8 is already ~70 MB; further quantization to Q4 loses accuracy.
 
 - Android Java/Kotlin wrapper around llama.cpp.
 - TFLite alternative path (planned as fallback for Android <8).
-- On-device accuracy regression suite (planned Q3 2026 with the BRAC pilot).
+- On-device accuracy regression suite (planned, no date).
 
 The README is the v0 deliverable; the smoke test is `python colab/distill_to_mobile.py --dry-run --teacher-checkpoint=mock.pt`.

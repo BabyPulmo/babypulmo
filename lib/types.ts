@@ -38,8 +38,7 @@ export interface ChildProfile {
 }
 
 // Optional chest X-ray finding — second clinical modality alongside cough
-// audio + respiratory rate. Populated when the caregiver also uploads a
-// smartphone-photographed CXR (msg.type === "image" in the webhook).
+// audio + respiratory rate. Not collected over WhatsApp yet (lib/cxr-vision.ts).
 export interface CxrSignal {
   pneumoniaProb: number;
   consolidationProb: number;
@@ -63,24 +62,6 @@ export interface ImciChunk {
   ageRange: string;
   body: string;
   similarity: number;
-}
-
-export interface Guidance {
-  banglaText: string;
-  audioUrl: string;
-  recommendedAction: RecommendedAction;
-  severity: Severity;
-  mustEscalate: boolean;
-  retrievedChunks: ImciChunk[];
-}
-
-export interface Caregiver {
-  id: string;
-  whatsappNumber: string;
-  name?: string;
-  district?: string;
-  preferredLanguage: string;
-  location?: { lat: number; lon: number };
 }
 
 export interface Chw {

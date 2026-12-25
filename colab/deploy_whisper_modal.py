@@ -8,7 +8,7 @@
 # Rural Bangladesh has mixed text literacy; voice-only onboarding is the
 # inclusive choice.
 #
-# v0 scaffold for prelim demo. Full pilot deployment Q3 2026.
+# Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.
 
 import modal
 

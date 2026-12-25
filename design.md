@@ -46,9 +46,6 @@ All components live in `babypulmo/components/`. Each is a single-file React + Ta
 | `StepCard` | Numbered circle icon + title + body — one step in a horizontal flow | How It Works |
 | `KpiTile` | Big number + label + color-coded delta — KPI grid item | CHW dashboard |
 | `AlertRow` | Severity badge + title + time-ago + location | CHW dashboard |
-| `RecordingMockup` | iPhone frame + timer + waveform + stop button — the "in-progress recording" visual | Live Demo |
-| `ResultsCard` | Risk Level badge + Confidence % + Possible Condition + Recommendation pill + Play Bangla button | Live Demo |
-| `SpectrogramCard` | Spectrogram image card with "Cough Audio Signature" caption | Live Demo |
 | `ImpactStat` | Large colored number/word + supporting line | Impact |
 | `BangladeshMap` | Stylized SVG of Bangladesh with CHW dots + "Community Trust 100%" overlay | Impact |
 | `TechSourceCard` | Circle icon + dataset/protocol name + one-line description | Technology |

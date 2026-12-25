@@ -2,7 +2,7 @@
 
 Spec-driven AI-DLC artifact built per the BMAD-METHOD (Brian Madison Agile Development) convention. This PRD serves as the durable agent context anchor — every Claude Code session reads it before non-trivial work, the way BMAD agents read a sharded PRD.
 
-> **AI-DLC frameworks claim:** This document, together with `KIRO_SPEC.md` and the AGENTS.md spec adopted in `.claude/`, constitutes Baby Pulmo's BMAD-METHOD adoption. Phase 2 production: sharded epics + Scrum-Master agent breakdown for the BRAC pilot delivery.
+> **AI-DLC frameworks claim:** This document, together with `KIRO_SPEC.md` and the AGENTS.md spec adopted in `.claude/`, constitutes Baby Pulmo's BMAD-METHOD adoption.
 
 ---
 
@@ -22,17 +22,19 @@ Spec-driven AI-DLC artifact built per the BMAD-METHOD (Brian Madison Agile Devel
 - May lose connectivity during monsoon — Phase 2 CHW offline LLM (Ollama + Qwen2.5) for queue triage.
 
 ### Persona C — Clinical Advisor (pediatrician)
-- Reviews the seven `(class, severity)` stock Bangla scripts.
-- Approves Phase 1 BRAC pilot study protocol.
+- Will review the seven `(class, severity)` stock Bangla scripts.
+- Will approve the pilot study protocol. No advisor has been confirmed.
 - Audit trail consumer for BMRC ethics review.
 
 ### Persona D — Partner (BRAC / DGHS / UNICEF)
-- Receives weekly DP-noised aggregate exports (per-district statistics).
-- Has operational dashboard access via the partner-API path.
+- Would receive weekly DP-noised aggregate exports (per-district statistics).
+- Would have dashboard access via the partner-API path. No partner has signed up.
 
 ---
 
 ## 2 — Success metrics
+
+These are targets. None has been measured.
 
 | Metric | v0 target | Phase 1 pilot target (12 mo) |
 |---|---|---|
@@ -41,7 +43,7 @@ Spec-driven AI-DLC artifact built per the BMAD-METHOD (Brian Madison Agile Devel
 | Time-to-care delta | n/a | −24 hr vs 36 hr baseline |
 | CHW escalation precision | ≥ 60% | ≥ 75% |
 | Cost per interaction (weighted avg) | < $0.005 | < $0.003 |
-| BMRC ethics-review approval | submitted | approved |
+| BMRC ethics-review approval | not submitted yet | approved |
 
 See `../submissions/accuracy.md` for honest accuracy expectations and the architectural argument that 65% is enough.
 
@@ -50,13 +52,13 @@ See `../submissions/accuracy.md` for honest accuracy expectations and the archit
 ## 3 — Sharded epics (BMAD-style)
 
 ### Epic 1 — Audio classification + multi-modal severity
-Status: **Phase 0 shipped** (`colab/train_wav2vec2.py`, `lib/claude.ts::decideSeverityMultiModal`).
+Status: **severity rules built** (`lib/claude.ts::decideSeverityMultiModal`). The training script is written (`colab/train_wav2vec2.py`), but no model has been trained or released.
 
 ### Epic 2 — Knowledge retrieval
-Status: **Phase 0 + Phase 1** (`lib/rag.ts` Contextual + Hybrid Search + Cohere reranker; `scripts/build-contextual-chunks.ts`).
+Status: **code built, 10 sample passages loaded** (`supabase/seed_imci.sql`, `lib/rag.ts` Contextual + Hybrid Search + Cohere reranker; `scripts/build-contextual-chunks.ts`).
 
 ### Epic 3 — MCP server primitives
-Status: **Phase 1 shipped** (`mcp/classifier-server/`, `mcp/imci-rag-server/`, `mcp/chw-routing-server/`).
+Status: **built, not used by a partner** (`mcp/classifier-server/`, `mcp/imci-rag-server/`, `mcp/chw-routing-server/`).
 
 ### Epic 4 — CHW investigation tooling
 Status: **Phase 2 scaffold** (`agents/chw-investigate/`, `app/chw/investigate/page.tsx`, `chw-mobile/`).
@@ -68,7 +70,7 @@ Status: **Phase 3 scaffold** (`colab/cxr_vision_modal.py`, `lib/cxr-vision.ts`).
 Status: **Phase 3 scaffold** (`federated/flower-server.py`, `federated/hospital-client.py`).
 
 ### Epic 7 — Lakehouse + analytics
-Status: **Phase 1 shipped** (`scripts/export-audit-parquet.ts`, `app/docs/sections/AuditAnalytics.tsx`).
+Status: **built, not scheduled** (`scripts/export-audit-parquet.ts`, `app/docs/sections/AuditAnalytics.tsx`).
 
 ### Epic 8 — Partner integrations
 Status: **Phase 2 scaffold** (`deploy/n8n/`, MCP servers).

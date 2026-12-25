@@ -6,7 +6,7 @@
 
 ## Current status
 
-Last checked 25 December 2026. Baby Pulmo is a working prototype. It is **not yet available to caregivers** and has not been clinically validated.
+Last checked 26 December 2026. Baby Pulmo is a working prototype. It is **not yet available to caregivers** and has not been clinically validated.
 
 | Part | Status | Detail |
 |---|---|---|
@@ -230,4 +230,4 @@ This is how screening will work once the missing parts are connected.
 
 ## License
 
-Code: MIT (this repo). No model weights are published. Public datasets used under their respective licenses (Coswara CC BY 4.0, COUGHVID CC BY 4.0). WHO IMCI is public. Clinical content (private repo) is proprietary.
+Code: MIT ([`LICENSE`](./LICENSE)). No model weights are published. Public datasets used under their respective licenses (Coswara CC BY 4.0, COUGHVID CC BY 4.0). WHO IMCI is public. Clinical content (private repo) is proprietary.

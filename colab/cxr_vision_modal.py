@@ -21,8 +21,7 @@
 # CRITICAL escalation). No LLM ever sees the image; no LLM ever speaks
 # Bangla to the caregiver.
 #
-# v0 scaffold for prelim demo. Full pediatric subset fine-tune + BMRC ethics
-# protocol Q3 2026.
+# Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.
 
 import modal
 

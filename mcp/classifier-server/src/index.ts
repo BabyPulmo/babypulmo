@@ -22,6 +22,9 @@ import {
   Tool
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { decideSeverityMultiModal } from "../../../lib/claude";
+import { toRuntimeClass } from "../../../lib/classifier";
+import type { ClassificationResult } from "../../../lib/types";
 
 const CLASSIFIER_ENDPOINT = process.env.CLASSIFIER_ENDPOINT;
 const CLASSIFIER_API_KEY = process.env.CLASSIFIER_API_KEY;
@@ -36,12 +39,6 @@ const COUGH_CLASSES = [
   "asthma",
   "croup"
 ] as const;
-
-const TACHYPNEA_THRESHOLDS = {
-  "0-2m": 60,
-  "2m-12m": 50,
-  "12m-60m": 40
-} as const;
 
 const TOOLS: Tool[] = [
   {
@@ -78,6 +75,10 @@ const TOOLS: Tool[] = [
         cxr_pneumonia_prob: {
           type: ["number", "null"],
           description: "Optional chest X-ray pneumonia probability if a CXR was uploaded."
+        },
+        cxr_consolidation_prob: {
+          type: ["number", "null"],
+          description: "Optional chest X-ray consolidation probability."
         }
       },
       required: ["cough_class", "confidence", "age_months"]
@@ -86,7 +87,7 @@ const TOOLS: Tool[] = [
   {
     name: "find_nearest_chw",
     description:
-      "PostGIS Haversine lookup for the nearest available Community Health Worker to a (lat, lon) coordinate within a given radius. Used by the production webhook's escalation path; exposed here so investigation tooling (Claude Desktop, hospital ER assistants) can run the same query.",
+      "PostGIS Haversine lookup for the nearest available Community Health Worker to a (lat, lon) coordinate, or an empty list if that worker is outside the given radius. Used by the production webhook's escalation path; exposed here so investigation tooling (Claude Desktop, hospital ER assistants) can run the same query.",
     inputSchema: {
       type: "object",
       properties: {
@@ -114,7 +115,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       return jsonResult(await callClassifier(audio_url));
     }
     if (name === "score_severity") {
-      return jsonResult(scoreSeverity(args ?? {}));
+      return jsonResult(scoreSeverity(args));
     }
     if (name === "find_nearest_chw") {
       const { lat, lon, radius_km } = z
@@ -180,81 +181,53 @@ function mockClassification(audioUrl: string) {
   };
 }
 
-function scoreSeverity(args: Record<string, unknown>) {
-  const coughClass = String(args.cough_class ?? "");
-  const confidence = Number(args.confidence ?? 0);
-  const breathsPerMin =
-    args.breaths_per_min === null || args.breaths_per_min === undefined
-      ? null
-      : Number(args.breaths_per_min);
-  const ageMonths = Number(args.age_months ?? 12);
-  const cxrPneumonia =
-    args.cxr_pneumonia_prob === null || args.cxr_pneumonia_prob === undefined
-      ? null
-      : Number(args.cxr_pneumonia_prob);
+const SeverityArgs = z.object({
+  cough_class: z.string(),
+  confidence: z.number().min(0).max(1),
+  breaths_per_min: z.number().positive().nullish(),
+  age_months: z.number().min(0),
+  fever: z.boolean().optional(),
+  cxr_pneumonia_prob: z.number().min(0).max(1).nullish(),
+  cxr_consolidation_prob: z.number().min(0).max(1).nullish()
+});
 
-  const respiratoryClasses = ["pneumonia", "bronchiolitis", "croup"];
-  const tachypneaThreshold = tachypneaFor(ageMonths);
-
-  if (cxrPneumonia !== null && cxrPneumonia >= 0.6) {
-    return {
-      severity: "critical",
-      recommended_action: "see_chw_now",
-      must_escalate: true,
-      reason: "cxr_override"
-    };
-  }
-  // Keep in step with lib/claude.ts: fast breathing escalates for every class.
-  if (breathsPerMin !== null && breathsPerMin >= tachypneaThreshold) {
-    const audioAgrees = respiratoryClasses.includes(coughClass) && confidence >= 0.3;
-    return {
-      severity: audioAgrees ? "critical" : "high",
-      recommended_action: "see_chw_now",
-      must_escalate: true,
-      reason: "tachypnea_override"
-    };
-  }
-  if (coughClass === "healthy") {
-    return {
-      severity: "low",
-      recommended_action: "normal",
-      must_escalate: false,
-      reason: "audio_class"
-    };
-  }
-  if (confidence >= 0.5) {
-    return {
-      severity: respiratoryClasses.includes(coughClass) ? "high" : "moderate",
-      recommended_action: respiratoryClasses.includes(coughClass)
-        ? "see_chw_now"
-        : "see_doctor_24h",
-      must_escalate: respiratoryClasses.includes(coughClass),
-      reason: "audio_class"
-    };
-  }
+// Calls the app's own rules, so partners always see the decision caregivers would get.
+function scoreSeverity(args: unknown) {
+  const a = SeverityArgs.parse(args);
+  const hasCxr = a.cxr_pneumonia_prob != null || a.cxr_consolidation_prob != null;
+  const decision = decideSeverityMultiModal({
+    classification: {
+      class: toRuntimeClass(a.cough_class),
+      confidence: a.confidence,
+      classProbs: {} as ClassificationResult["classProbs"],
+      modelVersion: "mcp",
+      inferenceMs: 0
+    },
+    profile: { ageMonths: a.age_months, sex: "O", fever: a.fever },
+    breathsPerMin: a.breaths_per_min ?? null,
+    cxr: hasCxr
+      ? {
+          pneumoniaProb: a.cxr_pneumonia_prob ?? 0,
+          consolidationProb: a.cxr_consolidation_prob ?? 0,
+          noFindingProb: 0
+        }
+      : null
+  });
   return {
-    severity: "high",
-    recommended_action: "see_chw_now",
-    must_escalate: true,
-    reason: "fail_closed_default"
+    severity: decision.severity,
+    recommended_action: decision.recommendedAction,
+    must_escalate: decision.mustEscalate,
+    reason: decision.reason
   };
-}
-
-function tachypneaFor(ageMonths: number): number {
-  if (ageMonths < 2) return TACHYPNEA_THRESHOLDS["0-2m"];
-  if (ageMonths < 12) return TACHYPNEA_THRESHOLDS["2m-12m"];
-  if (ageMonths < 60) return TACHYPNEA_THRESHOLDS["12m-60m"];
-  return Infinity;
 }
 
 async function findNearestChw(lat: number, lon: number, radiusKm: number) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     return [
       {
-        id: "demo-chw-1",
-        name: "Demo CHW (Bogura)",
-        whatsapp_number: "8801711111111",
-        district: "Bogura",
+        chw_id: "demo-chw-1",
+        chw_name: "Demo CHW (Bogura)",
+        chw_whatsapp: "8801711111111",
         distance_km: 3.2
       }
     ];
@@ -266,10 +239,11 @@ async function findNearestChw(lat: number, lon: number, radiusKm: number) {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
     },
-    body: JSON.stringify({ lat, lon, radius_km: radiusKm })
+    body: JSON.stringify({ caregiver_lat: lat, caregiver_lon: lon })
   });
   if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
-  return await res.json();
+  const rows = (await res.json()) as { distance_km: number }[];
+  return rows.filter((r) => Number(r.distance_km) <= radiusKm);
 }
 
 const transport = new StdioServerTransport();

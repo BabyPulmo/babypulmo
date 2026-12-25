@@ -36,7 +36,7 @@ export function extractMessages(payload: unknown): MetaMessage[] {
   const p = payload as {
     entry?: { changes?: { value?: { messages?: MetaMessage[] } }[] }[];
   };
-  return p?.entry?.[0]?.changes?.[0]?.value?.messages ?? [];
+  return (p?.entry ?? []).flatMap((e) => (e.changes ?? []).flatMap((c) => c.value?.messages ?? []));
 }
 
 export async function downloadMedia(

@@ -3,8 +3,8 @@
 // ────────────────────────────────────────────────────────────────────────────
 // Exposes Community Health Worker geo-routing as MCP tools so partner systems
 // (BRAC operations dashboard, Bangladesh DGHS district health planning,
-// telemedicine triage apps) can drive the same PostGIS Haversine + district
-// load-balancing primitives Baby Pulmo's production webhook uses.
+// telemedicine triage apps) can find the nearest worker or the least busy one in a
+// district. Reads the same chws and alerts tables as the app.
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -22,7 +22,7 @@ const TOOLS: Tool[] = [
   {
     name: "nearest_chw",
     description:
-      "PostGIS Haversine lookup for the nearest available Community Health Worker to a (lat, lon) coordinate within `radius_km`. Returns CHWs ranked by distance, with current case-load and last-active timestamp.",
+      "Finds the nearest available Community Health Workers to a (lat, lon) coordinate within `radius_km`. Returns CHWs ranked by distance, with their number of open alerts.",
     inputSchema: {
       type: "object",
       properties: {
@@ -123,17 +123,15 @@ async function nearestChw(
       }
     ].slice(0, maxResults);
   }
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/find_nearest_chw`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
-    },
-    body: JSON.stringify({ lat, lon, radius_km: radiusKm, max_results: maxResults })
-  });
-  if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
-  return await res.json();
+  const chws = await availableChws();
+  return chws
+    .map(({ location, ...chw }) => {
+      const point = parsePoint(location);
+      return { ...chw, distance_km: distanceKm(lat, lon, point.lat, point.lon) };
+    })
+    .filter((c) => c.distance_km <= radiusKm)
+    .sort((a, b) => a.distance_km - b.distance_km)
+    .slice(0, maxResults);
 }
 
 async function chwLoadBalance(district: string, maxResults: number) {
@@ -143,17 +141,66 @@ async function chwLoadBalance(district: string, maxResults: number) {
       { id: "demo-chw-1", name: "Demo CHW (Bogura)", district, active_cases: 4 }
     ].slice(0, maxResults);
   }
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/chws?district=eq.${encodeURIComponent(district)}&order=active_cases.asc&limit=${maxResults}`,
-    {
+  const chws = await availableChws(district);
+  return chws
+    .map(({ location: _location, ...chw }) => chw)
+    .sort((a, b) => a.active_cases - b.active_cases)
+    .slice(0, maxResults);
+}
+
+interface ChwRow {
+  id: string;
+  name: string;
+  district: string;
+  whatsapp_number: string;
+  location: string; // PostGIS point as hex EWKB
+  active_cases: number;
+}
+
+const PAGE_SIZE = 1000; // Supabase returns at most this many rows per request
+
+// Active cases are alerts not yet resolved.
+async function availableChws(district?: string): Promise<ChwRow[]> {
+  const rows: ChwRow[] = [];
+  for (;;) {
+    const query = new URLSearchParams({
+      select: "id,name,district,whatsapp_number,location,alerts(count)",
+      available: "is.true",
+      "alerts.status": "in.(pending,acknowledged)",
+      order: "id",
+      limit: String(PAGE_SIZE),
+      offset: String(rows.length)
+    });
+    if (district) query.set("district", `eq.${district}`);
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/chws?${query}`, {
       headers: {
-        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        apikey: SUPABASE_SERVICE_ROLE_KEY!,
         Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
       }
-    }
-  );
-  if (!res.ok) throw new Error(`Supabase ${res.status}`);
-  return await res.json();
+    });
+    if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+    const page = (await res.json()) as (Omit<ChwRow, "active_cases"> & { alerts: { count: number }[] })[];
+    rows.push(...page.map(({ alerts, ...chw }) => ({ ...chw, active_cases: alerts[0]?.count ?? 0 })));
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
+
+// Hex EWKB point: byte order (1), type (4), SRID (4), longitude (8), latitude (8).
+function parsePoint(hex: string): { lat: number; lon: number } {
+  const buf = Buffer.from(hex, "hex");
+  if (buf.length !== 25) throw new Error("unexpected location format");
+  const littleEndian = buf[0] === 1;
+  const read = (at: number) => (littleEndian ? buf.readDoubleLE(at) : buf.readDoubleBE(at));
+  return { lon: read(9), lat: read(17) };
+}
+
+// Great-circle distance, rounded to 10 m.
+function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const a =
+    Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return Math.round(2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a))) * 100) / 100;
 }
 
 const transport = new StdioServerTransport();

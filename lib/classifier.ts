@@ -29,8 +29,14 @@ const MODEL_LABEL_MAP: Record<string, CoughClass> = {
   croup: "croup"
 };
 
-function toRuntimeClass(label: string): CoughClass {
-  return MODEL_LABEL_MAP[label] ?? (CLASSES.includes(label as CoughClass) ? (label as CoughClass) : "insufficient_quality");
+// Throws on an unknown label. Treating it as "insufficient_quality" would turn a
+// mismatch between model and app into a reassuring low-severity result.
+export function toRuntimeClass(label: unknown): CoughClass {
+  if (typeof label === "string") {
+    if (Object.hasOwn(MODEL_LABEL_MAP, label)) return MODEL_LABEL_MAP[label];
+    if (CLASSES.includes(label as CoughClass)) return label as CoughClass;
+  }
+  throw new Error(`Classifier returned an unknown class: ${JSON.stringify(label)}`);
 }
 
 function remapProbs(probs: Record<string, number> | undefined): Record<CoughClass, number> {
@@ -41,9 +47,8 @@ function remapProbs(probs: Record<string, number> | undefined): Record<CoughClas
 }
 
 export async function classifyCough(audioUrl: string): Promise<ClassificationResult> {
-  // No silent mock: callers decide what to do when no model is deployed. The
-  // WhatsApp webhook then sends the honest "screening unavailable" notice and
-  // /demo uses the clearly labelled simulateClassification().
+  // No silent mock: when no model is deployed the WhatsApp flow sends the honest
+  // "screening unavailable" notice instead.
   if (!ENDPOINT) throw new Error("No classifier deployed (CLASSIFIER_ENDPOINT is not set)");
 
   const start = Date.now();
@@ -58,9 +63,14 @@ export async function classifyCough(audioUrl: string): Promise<ClassificationRes
   if (!res.ok) throw new Error(`Classifier ${res.status}: ${await res.text()}`);
   const data = await res.json();
 
+  const confidence = data.confidence;
+  if (typeof confidence !== "number" || !(confidence >= 0 && confidence <= 1)) {
+    throw new Error("Classifier returned no valid confidence");
+  }
+
   return {
-    class: toRuntimeClass(String(data.class)),
-    confidence: data.confidence,
+    class: toRuntimeClass(data.class),
+    confidence,
     classProbs: remapProbs(data.class_probs),
     heatmapUrl: data.heatmap_url,
     modelVersion: data.model_version ?? "wav2vec2-fused-pediatric-v1",
@@ -68,28 +78,5 @@ export async function classifyCough(audioUrl: string): Promise<ClassificationRes
     breathsPerMin:
       typeof data.breaths_per_min === "number" ? data.breaths_per_min : null,
     rrConfidence: data.rr_confidence
-  };
-}
-
-// Deterministic fixture for local pipeline tests only; never used at runtime.
-export function mockClassify(): ClassificationResult {
-  const classProbs: Record<CoughClass, number> = {
-    pneumonia: 0.71,
-    bronchiolitis: 0.12,
-    asthma: 0.06,
-    croup: 0.05,
-    pertussis: 0.03,
-    normal: 0.02,
-    insufficient_quality: 0.01
-  };
-  return {
-    class: "pneumonia",
-    confidence: 0.71,
-    classProbs,
-    heatmapUrl: undefined,
-    modelVersion: "mock-v0",
-    inferenceMs: 50,
-    breathsPerMin: 52, // tachypneic for a 1-yr-old → demo triggers override
-    rrConfidence: "medium"
   };
 }

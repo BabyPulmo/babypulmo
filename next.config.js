@@ -29,6 +29,9 @@ const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
   poweredByHeader: false,
+  // The app does not use next/image. This turns off the /_next/image endpoint, which has
+  // known remote code execution flaws in this Next.js version.
+  images: { unoptimized: true },
   experimental: {
     serverActions: { bodySizeLimit: "10mb" }
   },

@@ -2,14 +2,14 @@
 
 MCP server exposing CHW geo-routing and district-level load balancing for partner integrations.
 
-**v0 scaffold for prelim demo. Phase 2 BRAC operations integration Q3 2026.**
+**Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.**
 
 ## Tools
 
 | Tool | Purpose |
 |---|---|
-| `nearest_chw(lat, lon, radius_km, max_results)` | PostGIS Haversine top-K |
-| `chw_load_balance(district, max_results)` | District-level workload-balanced ordering |
+| `nearest_chw(lat, lon, radius_km, max_results)` | Available workers within the radius, nearest first, with open alert counts |
+| `chw_load_balance(district, max_results)` | Available workers in a district, fewest open alerts first |
 
 ## Why
 

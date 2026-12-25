@@ -4,7 +4,9 @@ Cross-tool agent spec (Codex, Cursor, Continue, generic AGENTS.md consumers). Fo
 
 ## Project
 
-WhatsApp-native AI for pediatric pneumonia screening in rural Bangladesh. Caregiver cough voice note → Wav2Vec2 6-class classifier on Modal → deterministic multi-modal severity → Bangla audio reply from clinician-vetted stock library → severe cases escalate to CHW via PostGIS routing.
+Prototype for screening children's coughs over WhatsApp in rural Bangladesh. Planned flow: caregiver cough voice note → 6-class cough classifier → deterministic severity rules → reply from pre-written Bangla scripts → severe cases escalate to a CHW via PostGIS routing.
+
+**Not true yet, so never claim it:** a trained cough classifier, a live WhatsApp number, clinician review of the scripts or rules, or an agreed pilot. See the status table in `README.md`.
 
 ## Setup
 
@@ -17,12 +19,12 @@ cp .env.example .env.local   # fill secrets per .env.example header comments
 
 ```bash
 npm run dev          # Next.js dev server on :3000
-npm run typecheck    # tsc --noEmit
+npm run type-check    # tsc --noEmit
 npm run lint         # eslint
 npm run build        # production build
 ```
 
-**No runtime test suite shipped yet.** Build-time eval is in `agents/langgraph-eval/`. Don't add unit tests speculatively; add them when actual bugs surface.
+Run `npm test` for the suite in `tests/`. The build-time eval is in `agents/langgraph-eval/`.
 
 ## Code style
 
@@ -34,7 +36,7 @@ npm run build        # production build
 
 ## Non-negotiable
 
-**No LLM in the caregiver-facing runtime path.** Severity is the deterministic function `decideSeverityMultiModal()` in `lib/claude.ts`. Bangla audio is from the clinician-vetted stock library in `lib/tts.ts`. Never propose runtime LLM generation for caregiver replies. See `ARCHITECTURE.md` §3 for the carve-out describing where LLMs ARE allowed (build-time, one-shot ingest, CHW-side, partner MCP, federated, CXR vision).
+**No LLM in the caregiver-facing runtime path.** Severity is the deterministic function `decideSeverityMultiModal()` in `lib/claude.ts`. Bangla replies come from pre-written scripts in `lib/tts.ts` (drafts until a clinician approves them). Never propose runtime LLM generation for caregiver replies. See `ARCHITECTURE.md` §3 for the carve-out describing where LLMs ARE allowed (build-time, one-shot ingest, CHW-side, partner MCP, federated, CXR vision).
 
 ## File-path discipline
 

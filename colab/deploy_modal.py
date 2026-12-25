@@ -23,6 +23,7 @@ image = (
         "numpy==1.26.4",
         "requests==2.32.3",
         "matplotlib==3.9.2",
+        "fastapi[standard]",
     )
     .copy_local_file(
         "babypulmo_wav2vec2_int8.onnx",
@@ -121,6 +122,11 @@ class Classifier:
 
 @app.function(image=image)
 @modal.web_endpoint(method="POST")
-def classify_endpoint(audio_url: str):
-    """HTTP POST endpoint. Body: {"audio_url": "..."}."""
+def classify_endpoint(item: dict):
+    """HTTP POST endpoint. JSON body: {"audio_url": "..."}, as lib/classifier.ts sends it."""
+    from fastapi import HTTPException
+
+    audio_url = item.get("audio_url")
+    if not audio_url:
+        raise HTTPException(status_code=400, detail="audio_url required")
     return Classifier().classify.remote(audio_url)

@@ -1,32 +1,24 @@
-# Active context — last updated 2026-05-30
+# Active context
 
-## What's in flight RIGHT NOW
+Last updated 26 December 2026.
 
-**Competition submissions** — the contest-neutral project profile lives in `../submissions/PROJECT-PROFILE.md`; each active competition has its own folder under `../submissions/`.
+## Just finished
 
-## What just shipped
+- `/demo` uses real cough detection and WHO IMCI-based rules instead of a simulated illness.
+- WhatsApp flow made safe and covered by tests (`tests/webhook.test.ts`).
+- Public pages and docs corrected to match what works.
 
-- **Phase 1 + 2 + 3 scaffolds** (18 items) across `mcp/`, `agents/`, `federated/`, `chw-mobile/`, `scripts/`, `app/docs/`, `lib/{cxr-vision,whisper,respiratory-rate}.ts`. See `progress.md` for the breakdown.
-- **Docs sweep** — `README.md`, `DEPLOY.md`, `COSTS.md`, `colab/README.md`, `app/page.tsx`, `ARCHITECTURE.md`, `outreach/clinical-advisor-package.md`, `.env.example` all brought current with shipped code.
-- **Submission form drafts** now live per competition under `../submissions/<competition>/`; the contest-neutral source is `../submissions/PROJECT-PROFILE.md`.
-- **Context files added** — `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.clinerules`, this `memory-bank/` (you're reading it).
+## Next
 
-## What's blocking submission
-
-- **YouTube video** — team-owned (Shanta recording it). Form blocker.
-- **5th team member** — Dr. Al Muktafi Saadi outreach pending; +1 form point. `outreach/dr-saadi-email.md` sent 2026-05-25; follow-up scheduled 2026-05-28.
-
-## What's NOT in flight
-
-- BRAC pilot deployment — Q3 2026.
-- BMRC ethics review filing — after Dr. Saadi confirms.
-- Figma — not chasing; UI is in-code only.
-- Graph RAG — not chasing pre-prelim.
+1. Clinician review of the rules and Bangla scripts (`clinical/`).
+2. WhatsApp credentials (`docs/WHATSAPP_SETUP.md`).
+3. Clinician-labelled recordings from children under 5, then model training.
 
 ## Open questions
 
-- CXR override threshold 0.6 — defaulting to CheXNet 2017 published value; need Dr. Saadi's read on whether it's right for Bangladesh pediatric population.
+- Is the chest X-ray threshold of 0.6 right for children in Bangladesh?
+- Should every critical result alert a health worker at any confidence? The code does this now.
 
-## Non-negotiables (reminder)
+## Rules to keep
 
-Zero LLM in caregiver path. File-path discipline. Honest scoring only. See `CLAUDE.md` + `babypulmo/ARCHITECTURE.md` §3.
+No LLM in the caregiver path. Every claim cites a file. Never claim more than `README.md` does.

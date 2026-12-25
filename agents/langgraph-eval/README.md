@@ -2,7 +2,7 @@
 
 LangGraph StateGraph that generates synthetic regression test cases for the multi-modal severity decision logic.
 
-**Build-time only. Zero runtime involvement.** The caregiver-facing system remains deterministic + clinician-vetted stock script (see `babypulmo/ARCHITECTURE.md` §3 carve-out).
+**Build-time only. Zero runtime involvement.** The caregiver-facing system remains deterministic, with pre-written scripts (see `babypulmo/ARCHITECTURE.md` §3 carve-out).
 
 ## Pipeline
 
@@ -32,7 +32,7 @@ Two reasons:
 ## What this is NOT
 
 - ❌ Not in the caregiver runtime path.
-- ❌ Not used to generate the clinician-vetted stock Bangla scripts (those are written by Dr. Saadi).
+- ❌ Not used to generate the stock Bangla scripts (those are drafts awaiting clinician review).
 - ❌ Not a replacement for held-out test sets (Coswara + COUGHVID + ICBHI splits remain the primary evaluation).
 
 The agent runs purely as a developer productivity tool for regression coverage.

@@ -11,13 +11,13 @@ const CACHE_PREFIX = "tts-cache";
 // Bangla guidance scripts for the 7 (class, severity) tuples the rules layer can
 // produce. Loaded at module init from STOCK_BANGLA_JSON env var (private content,
 // clinician-reviewed). See BabyPulmo/clinical-content repo for the canonical
-// values. If unset, decideSeverity callers fall back to Claude — slower and more
-// expensive but functional.
+// values. If unset, getGuidanceBangla falls back to the fixed GENERIC_BANGLA text.
+// No AI model ever writes guidance.
 function loadStockBangla(): Partial<Record<`${CoughClass}:${Severity}`, string>> {
   const raw = process.env.STOCK_BANGLA_JSON;
   if (!raw) {
     if (process.env.NODE_ENV !== "test") {
-      console.warn("[tts] STOCK_BANGLA_JSON not set — every call will hit Claude");
+      console.warn("[tts] STOCK_BANGLA_JSON not set — using the generic Bangla text");
     }
     return {};
   }
@@ -87,8 +87,8 @@ export interface CachedTtsResult {
 }
 
 // Returns a signed Supabase URL for the Bangla audio of `text`, using
-// content-hash caching. Repeated calls with the same `text` skip ElevenLabs
-// entirely. Pre-warm with `warmStockCache()` on deploy.
+// content-hash caching. Repeated calls with the same `text` skip speech
+// synthesis. Pre-warm with `warmStockCache()` on deploy.
 export async function synthesizeBanglaCached(text: string): Promise<CachedTtsResult> {
   const key = hashKey(text);
   const path = `${CACHE_PREFIX}/${key}.mp3`;
@@ -130,7 +130,7 @@ export async function synthesizeBanglaCached(text: string): Promise<CachedTtsRes
   };
 }
 
-// Pre-synthesizes every stock script so the next 12 calls hit the cache.
+// Pre-synthesizes every stock script so later calls hit the cache.
 // Call once after deploy, or from a Next.js setup route.
 export async function warmStockCache(): Promise<{ warmed: number; alreadyCached: number }> {
   let warmed = 0;

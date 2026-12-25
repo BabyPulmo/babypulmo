@@ -75,7 +75,7 @@ async function loadPdfPages(pdfPath: string): Promise<Page[]> {
 // ─── 2. Heading-aware pre-split ──────────────────────────────────────────────
 // Keep clinical decision-tree boundaries intact: split each page's text at
 // detected section headings before handing sections to the LLM. This is a
-// coarse pre-pass; Claude does the fine semantic chunking in step 3.
+// coarse pre-pass; the model does the fine semantic chunking in step 3.
 interface Section {
   heading: string;
   page: number;
@@ -252,6 +252,9 @@ async function main() {
   }
 
   const pdfPath = arg("pdf") ?? process.env.IMCI_PDF_PATH;
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OPENAI_API_KEY is required: without it every passage would get an empty vector");
+  }
   if (!pdfPath) {
     throw new Error("provide the WHO IMCI PDF: --pdf <path> (or IMCI_PDF_PATH)");
   }
@@ -261,7 +264,7 @@ async function main() {
   console.log(`  ${pages.length} pages with text`);
 
   const sections = preSplit(pages);
-  console.log(`  ${sections.length} pre-split sections → chunking via Claude …`);
+  console.log(`  ${sections.length} pre-split sections → chunking …`);
 
   const chunks: ImciChunk[] = [];
   for (const section of sections) {

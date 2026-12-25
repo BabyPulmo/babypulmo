@@ -5,8 +5,11 @@ import type {
   Severity,
   CoughClass
 } from "./types";
+import { cxrPneumoniaPositive } from "./cxr-vision";
 import { meetsTachypneaCriteria } from "./respiratory-rate";
 
+// This file holds fixed rules only; despite its name, it calls no AI model.
+//
 // Rules-gated severity table. NOT LLM discretion — deterministic. Loaded from
 // SEVERITY_RULES_JSON env var (private clinical content). Canonical values live
 // in the BabyPulmo/clinical-content repo, reviewed by Clinical Advisor. If the
@@ -54,8 +57,12 @@ export interface SeverityDecision {
 export function decideSeverity(c: ClassificationResult): SeverityDecision {
   const rule = SEVERITY_RULES[c.class] ?? DEFAULT_RULE;
   const isDefault = !(c.class in SEVERITY_RULES);
+  // Low confidence may hold back an alert for a less urgent class, but never for a
+  // critical one or when the rules are missing: the caregiver is told it is urgent, so
+  // a health worker must hear about it too. Not yet reviewed by a clinician.
+  const alwaysAlert = isDefault || rule.severity === "critical";
   return {
-    mustEscalate: rule.mustEscalate && c.confidence >= CONFIDENCE_THRESHOLD,
+    mustEscalate: rule.mustEscalate && (alwaysAlert || c.confidence >= CONFIDENCE_THRESHOLD),
     severity: rule.severity,
     recommendedAction: rule.action,
     reason: isDefault ? "fail_closed_default" : "audio_class"
@@ -76,10 +83,7 @@ export function decideSeverityMultiModal(
   // CXR override (highest precedence) — applies regardless of audio class,
   // because a positive consolidation on a chest film is more specific than
   // any acoustic signal and warrants immediate CHW referral.
-  if (
-    input.cxr &&
-    (input.cxr.pneumoniaProb >= 0.6 || input.cxr.consolidationProb >= 0.6)
-  ) {
+  if (input.cxr && cxrPneumoniaPositive(input.cxr)) {
     return {
       mustEscalate: true,
       severity: "critical",

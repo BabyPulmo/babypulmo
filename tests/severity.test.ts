@@ -72,6 +72,15 @@ test("without fast breathing the class rules are unchanged", async () => {
   }
 });
 
+test("low confidence never cancels a critical alert, but still holds back less urgent ones", async () => {
+  const { decideSeverityMultiModal } = await load();
+  for (const confidence of [0, 0.49, 0.5]) {
+    assert.equal(decideSeverityMultiModal(input("pneumonia", confidence, null)).mustEscalate, true, `pneumonia @ ${confidence}`);
+  }
+  assert.equal(decideSeverityMultiModal(input("croup", 0.49, null)).mustEscalate, false);
+  assert.equal(decideSeverityMultiModal(input("croup", 0.5, null)).mustEscalate, true);
+});
+
 test("a positive chest X-ray still takes precedence", async () => {
   const { decideSeverityMultiModal } = await load();
   const d = decideSeverityMultiModal({

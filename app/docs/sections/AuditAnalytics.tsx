@@ -1,10 +1,6 @@
 // AuditAnalytics — DuckDB-WASM client cell.
 // Loads the latest Parquet partition of audit_log written by
-// scripts/export-audit-parquet.ts and renders three interactive analytics:
-//   • Per-class confidence histogram
-//   • Escalation time-to-care
-//   • Decision-reason breakdown (audio_class vs tachypnea_override vs
-//     cxr_override vs fail_closed_default)
+// scripts/export-audit-parquet.ts and shows how often each decision reason applied.
 //
 // All computation happens in the browser via duckdb-wasm — zero server cost.
 // Lakehouse-lite pattern: Parquet on Supabase Storage + DuckDB-WASM client.

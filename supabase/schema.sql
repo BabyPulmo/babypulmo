@@ -16,7 +16,7 @@ create table if not exists caregivers (
   district text,
   preferred_language text default 'bn',
   -- Onboarding profile the webhook persists/reads (ChildProfile in lib/types.ts):
-  -- { ageMonths, sex, symptomDays?, fever? }. Written at route.ts:346, read at :356.
+  -- { ageMonths, sex, symptomDays?, fever? }. Written and read in lib/screening.ts.
   child_profile_json jsonb,
   created_at timestamptz default now()
 );
@@ -24,6 +24,11 @@ create table if not exists caregivers (
 -- Safety net for projects created before child_profile_json was added to the
 -- CREATE above. Harmless on a fresh project.
 alter table caregivers add column if not exists child_profile_json jsonb;
+
+-- Location the caregiver shared over WhatsApp, used to find the nearest health worker
+-- (lib/screening.ts).
+alter table caregivers add column if not exists latitude double precision;
+alter table caregivers add column if not exists longitude double precision;
 
 -- Children (subjects being screened)
 create table if not exists children (

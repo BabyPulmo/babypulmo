@@ -1,10 +1,10 @@
 # Cursor rules for Baby Pulmo
 
-You are working on Baby Pulmo, a Next.js 14 healthcare app — WhatsApp-native AI for pediatric pneumonia screening in rural Bangladesh.
+You are working on Baby Pulmo, a Next.js 14 healthcare app — a prototype for screening children's coughs over WhatsApp in rural Bangladesh. No cough classifier is trained or deployed; see the status table in `README.md`.
 
 ## Non-negotiable rule
 
-**Never propose adding a runtime LLM call in the caregiver-facing path** (webhook → classifier → reply). Severity decisions are deterministic in `lib/claude.ts::decideSeverityMultiModal`. Bangla audio is served from the clinician-vetted stock library in `lib/tts.ts::STOCK_BANGLA`. This is the BMRC ethics review claim.
+**Never propose adding a runtime LLM call in the caregiver-facing path** (webhook → classifier → reply). Severity decisions are deterministic in `lib/claude.ts::decideSeverityMultiModal`. Bangla replies come from pre-written scripts (drafts until a clinician approves them) in `lib/tts.ts::STOCK_BANGLA`. This is the BMRC ethics review claim.
 
 See `ARCHITECTURE.md` §3 for the carve-out describing where LLMs ARE allowed: build-time, one-shot ingest, CHW-side investigation, partner MCP, federated learning, CXR vision (DenseNet121, not an LLM).
 

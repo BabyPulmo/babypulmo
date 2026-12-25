@@ -1,2 +1,4 @@
 allowBuilds:
+  # esbuild (through tsx) works without its install script.
+  esbuild: false
   unrs-resolver: false

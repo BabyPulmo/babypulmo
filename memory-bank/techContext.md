@@ -1,6 +1,6 @@
 # Tech context
 
-## Stack
+## Stack (Modal, TTS, Whisper, CXR and offline parts are planned, not deployed)
 
 | Layer | Stack |
 |---|---|
@@ -28,7 +28,7 @@
 npm install
 cp .env.example .env.local                 # fill secrets
 npm run dev                                # localhost:3000
-npm run typecheck && npm run lint
+npm run type-check && npm run lint
 
 # Ingest (one-shot per IMCI update)
 npx tsx scripts/build-contextual-chunks.ts --dry-run --first=3
@@ -62,7 +62,7 @@ Source of truth: `.env.example`. Names follow what `lib/*.ts` reads — never pr
 
 ## Test posture
 
-No runtime unit test suite yet. Build-time eval is the only "test": `agents/langgraph-eval/graph.ts`. Add tests when actual bugs surface; don't add speculative coverage. See `CLAUDE.md` for the discipline.
+`npm test` runs `tests/`, on every pull request too. The build-time eval is `agents/langgraph-eval/graph.ts`.
 
 ## Non-negotiable
 

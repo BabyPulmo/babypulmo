@@ -18,8 +18,7 @@
 # additional differential-privacy noise layer on gradient transmission
 # (Phase 3D scaffold; see scripts/dp-export.ts).
 #
-# v0 scaffold for prelim demo. JBFH pilot deployment Q4 2026 pending
-# hospital-IT integration + BMRC approval.
+# Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.
 
 import flwr as fl
 from flwr.server.strategy import FedAvg

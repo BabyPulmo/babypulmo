@@ -1,6 +1,6 @@
 # Cline rules for Baby Pulmo
 
-You are working on Baby Pulmo — WhatsApp-native AI for pediatric pneumonia screening in rural Bangladesh (Next.js 14 + Supabase + Modal + GCP TTS + Wav2Vec2).
+You are working on Baby Pulmo — a prototype for screening children's coughs over WhatsApp in rural Bangladesh (Next.js 14 + Supabase + Modal + GCP TTS + Wav2Vec2).
 
 ## Memory Bank
 
@@ -16,7 +16,7 @@ After reading the Memory Bank, also read `CLAUDE.md` and `ARCHITECTURE.md` for t
 
 ## Non-negotiable rule
 
-**Never add a runtime LLM call in the caregiver-facing path.** Severity is deterministic (`lib/claude.ts::decideSeverityMultiModal`). Bangla audio is clinician-vetted stock library (`lib/tts.ts::STOCK_BANGLA`). LLMs ARE allowed in the §3 ARCHITECTURE.md carve-out boundaries only (build-time, one-shot ingest, CHW-side, partner MCP, federated, CXR vision).
+**Never add a runtime LLM call in the caregiver-facing path.** Severity is deterministic (`lib/claude.ts::decideSeverityMultiModal`). Bangla replies are pre-written scripts (`lib/tts.ts::STOCK_BANGLA`), drafts until a clinician approves them. LLMs ARE allowed in the §3 ARCHITECTURE.md carve-out boundaries only (build-time, one-shot ingest, CHW-side, partner MCP, federated, CXR vision).
 
 ## File-path discipline
 

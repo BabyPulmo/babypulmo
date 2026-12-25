@@ -99,7 +99,7 @@ Check current: https://developers.facebook.com/docs/graph-api/changelog — bump
    - **API restrictions** → restrict to `Cloud Text-to-Speech API`.
    - **Application restrictions** → IP restriction → VPS public IP.
 6. Copy the key → `GCP_TTS_API_KEY`.
-7. Voice: keep `GCP_TTS_VOICE=bn-IN-Wavenet-A` (clinician-vetted choice — see `lib/tts.ts`).
+7. Voice: keep `GCP_TTS_VOICE=bn-IN-Wavenet-A` (see `lib/tts.ts`).
 
 ---
 

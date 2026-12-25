@@ -26,10 +26,10 @@ import {
   Tool
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { embed } from "../../../lib/embeddings";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 const TOOLS: Tool[] = [
   {
@@ -134,21 +134,6 @@ function errorResult(msg: string) {
     isError: true,
     content: [{ type: "text" as const, text: msg }]
   };
-}
-
-async function embed(text: string): Promise<number[]> {
-  if (!OPENAI_API_KEY) return new Array(3072).fill(0);
-  const res = await fetch("https://api.openai.com/v1/embeddings", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({ input: text, model: "text-embedding-3-large" })
-  });
-  if (!res.ok) throw new Error(`OpenAI embeddings ${res.status}`);
-  const data = await res.json();
-  return data.data[0].embedding;
 }
 
 async function queryImci(

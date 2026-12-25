@@ -1,8 +1,8 @@
 import { supabaseAdmin } from "./supabase";
 import type { Chw } from "./types";
 
-// Default location for demo: center of Bogura district (24.8463 N, 89.3719 E).
-// In production: read caregiver's GPS from their WhatsApp location message or profile.
+// Used by the demo, and when a caregiver has not shared a location: center of Bogura
+// district (24.8463 N, 89.3719 E). The distance means nothing in that case.
 const DEFAULT_LAT = 24.8463;
 const DEFAULT_LON = 89.3719;
 

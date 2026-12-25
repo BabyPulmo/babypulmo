@@ -1,6 +1,6 @@
 # System patterns
 
-## 8-layer architecture
+## 8-layer architecture (design; see `progress.md` for what works)
 
 1. **User interaction** — Meta WhatsApp Cloud API direct webhook (`app/api/webhook/whatsapp/route.ts`). HMAC-verified signed payloads.
 2. **Audio preprocessing** — `lib/respiratory-rate.ts` envelope-peak RR counter + Butterworth bandpass 50–2500 Hz + RMS/duration quality gate.
@@ -9,7 +9,7 @@
 5. **Decision layer** — `lib/claude.ts::decideSeverityMultiModal()`. **Deterministic** — not LLM discretion.
 6. **Agent orchestration** — PostGIS Haversine routes severe cases to nearest CHW (`lib/escalation.ts`); Meta utility template message delivers audio + GPS.
 7. **Data infrastructure** — Supabase Postgres + pgvector + PostGIS + immutable `audit_log` for BMRC trail. Lakehouse Parquet export (`scripts/export-audit-parquet.ts`) feeds DuckDB-WASM `/docs` analytics cell. DP-noised aggregates via `scripts/dp-export.ts`.
-8. **Deployment** — Vercel (Next.js) + Modal (classifier + CXR + Whisper) + Supabase + GCP TTS.
+8. **Deployment** — Docker on our own server (Next.js) + Supabase. Planned: a model server and TTS.
 
 ## §3 carve-out — where LLMs ARE allowed
 
@@ -31,11 +31,10 @@ In `lib/claude.ts::decideSeverityMultiModal`:
 3. **Audio classifier** (class + confidence) → severity table.
 4. **Fail-closed default** — any missing/ambiguous signal escalates one severity tier.
 
-Bangla audio response always comes from the clinician-vetted `STOCK_BANGLA` in `lib/tts.ts`. When fast breathing alone triggers the escalation, `FAST_BREATHING_BANGLA` plays (`getGuidanceBangla`).
+Bangla audio response always comes from the pre-written `STOCK_BANGLA` in `lib/tts.ts`. When fast breathing alone triggers the escalation, `FAST_BREATHING_BANGLA` plays (`getGuidanceBangla`).
 
 ## Other invariants
 
 - Every interaction writes a row to `audit_log` (Postgres RLS append-only) — the BMRC ethics review trail.
 - Bangla guidance includes "doctor-er bikolpo noy" disclaimer ("not a substitute for a doctor").
-- Confidence < 0.5 → "please re-record" prompt; no guidance issued.
-- Grad-CAM spectrogram heatmap surfaced to CHW (not caregiver).
+- Critical classes alert a health worker at any confidence; other classes need at least 0.5 (`lib/claude.ts`).

@@ -8,10 +8,10 @@
 # CLINICAL POSTURE PRESERVATION:
 #   This is CHW-side tooling. CHWs are trained health professionals — their
 #   investigation tools may use LLMs. The CAREGIVER-facing system remains
-#   strictly rules-gated + clinician-vetted stock-script (no runtime LLM).
+#   strictly rules-gated + pre-written scripts (no runtime LLM).
 #   See ARCHITECTURE.md §3 carve-out.
 #
-# v0 scaffold for prelim demo. Full pilot rollout to CHW tablets Q3 2026.
+# Prototype scaffold. Nothing here is deployed, and no pilot is agreed or scheduled.
 
 runtime: ollama
 runtime_url: http://127.0.0.1:11434
