@@ -75,7 +75,7 @@ silently picks 3001 — check the startup banner and adjust the URLs below.
 | `/how-it-works` | 6-step flow + architecture chips | Static |
 | `/impact` | Stats + SVG Bangladesh map | Static (map is hardcoded SVG) |
 | `/technology` | Color swatches + tech cards | Static |
-| `/demo` | Phone mockup + results card | **Static simulation** — it does NOT classify anything; the "89% Bronchiolitis" is hardcoded. Real classification only happens in the WhatsApp webhook. |
+| `/demo` | Cough recorder, breath counter, danger-sign questions, result | Cough detection runs in the browser; the result comes from `lib/imci-check.ts`. No illness is identified. |
 | `/docs` | ARCHITECTURE/COSTS/accuracy markdown rendered | Real file reads + react-markdown |
 | `/docs` → "Live analytics" cell | Error box: *"Analytics unavailable… exporter needs to run at least once"* | This error is **correct behavior** until Tier 1 step 1.5 |
 | `/chw` | Dashboard renders, KPIs all 0, empty alert list | Live data arrives in Tier 1 |
@@ -354,7 +354,6 @@ The canonical Tier-2 E2E test, once B1+B7 are done:
 
 ## Known-broken / not-yet-testable (do not waste time on these)
 
-- **`/demo` interactivity** — buttons are intentionally non-functional (static mockup).
 - **`/chw/investigate` real answers** — graph nodes are stubs (ROADMAP B9).
 - **`scripts/dp-export.ts` without `--dry-run`** — the `v_per_district_*` views don't
   exist in the schema yet (ROADMAP B9).

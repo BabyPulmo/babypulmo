@@ -10,7 +10,7 @@ export default function TechnologyPage() {
 
         <h2 className="mt-12 text-xl font-semibold text-pulmo-deep">In use today</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <TechSourceCard icon="≋" title="Breathing-rate counter" sub="Runs in your browser, on your own recording" />
+          <TechSourceCard icon="≋" title="Cough detection" sub="Google YAMNet, runs in your browser" />
           <TechSourceCard icon="◆" title="Fixed decision rules" sub="Each result shows which rule decided it" />
           <TechSourceCard icon="✚" title="WHO IMCI" sub="Fast-breathing thresholds and sample guidance passages" />
         </div>

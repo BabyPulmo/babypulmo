@@ -71,44 +71,6 @@ export async function classifyCough(audioUrl: string): Promise<ClassificationRes
   };
 }
 
-// Randomized SIMULATED classifier for the interactive /demo when no real model
-// endpoint is configured. Picks a plausible class with a believable confidence so the
-// demo feels varied — the UI labels this "simulated · model in training" so it never
-// masquerades as a trained model. breathsPerMin is overridden by the real, browser-
-// measured respiratory rate in /api/demo-classify, so it's left null here.
-export function simulateClassification(): ClassificationResult {
-  // Weighted pick — pneumonia/normal/bronchiolitis more common than croup/pertussis.
-  const weighted: CoughClass[] = [
-    "pneumonia", "pneumonia",
-    "bronchiolitis", "bronchiolitis",
-    "normal", "normal",
-    "asthma",
-    "croup",
-    "pertussis"
-  ];
-  const picked = weighted[Math.floor(Math.random() * weighted.length)];
-  const top = 0.55 + Math.random() * 0.4; // 0.55–0.95
-
-  // Distribute the remaining probability across the other classes.
-  const others = CLASSES.filter((c) => c !== picked);
-  const rest = others.map(() => Math.random());
-  const restSum = rest.reduce((a, b) => a + b, 0) || 1;
-  const classProbs = {} as Record<CoughClass, number>;
-  classProbs[picked] = top;
-  others.forEach((c, i) => (classProbs[c] = ((1 - top) * rest[i]) / restSum));
-
-  return {
-    class: picked,
-    confidence: Number(top.toFixed(2)),
-    classProbs,
-    heatmapUrl: undefined,
-    modelVersion: "simulated-v0",
-    inferenceMs: 40 + Math.floor(Math.random() * 60),
-    breathsPerMin: null,
-    rrConfidence: undefined
-  };
-}
-
 // Deterministic fixture for local pipeline tests only; never used at runtime.
 export function mockClassify(): ClassificationResult {
   const classProbs: Record<CoughClass, number> = {

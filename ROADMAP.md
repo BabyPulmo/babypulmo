@@ -34,6 +34,10 @@ Companion doc: `TESTING.md` — run the matching test after each step.
 > The disease class is a labeled simulation (`simulateClassification()`) until the model
 > is trained; the moment `CLASSIFIER_ENDPOINT` is set, it uses the real model (label
 > mapping handled — see B3). See `DEMO.md` beats 3–4.
+>
+> **Replaced 2026-12-26:** the simulated class is gone. `/demo` now detects coughs in the
+> browser (`lib/cough-detector.ts`) and applies WHO IMCI-based rules (`lib/imci-check.ts`)
+> through `app/api/demo-check/route.ts`.
 
 ### A1. Unbreak the build (~10 min)
 

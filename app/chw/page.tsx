@@ -8,7 +8,7 @@ import { AlertRow } from "@/components/AlertRow";
 
 interface Alert {
   id: string;
-  classification_id: string;
+  classification_id: string | null;
   caregiver_id: string;
   chw_id: string;
   severity: "critical" | "high" | "moderate";
@@ -146,7 +146,7 @@ export default function ChwDashboard() {
 
             {!loading && !loadError && alerts.length === 0 && (
               <p className="mt-4 rounded-lg border border-dashed border-slate-200 bg-pulmo-surface p-6 text-center text-sm text-slate-500">
-                No alerts yet. A severe result on the demo page creates one.
+                No alerts yet. A demo result that needs a health worker creates one.
               </p>
             )}
 
@@ -155,7 +155,7 @@ export default function ChwDashboard() {
                 <AlertRow
                   key={a.id}
                   severity={a.severity}
-                  title={`Cough · ${a.classification_id?.slice(0, 8) ?? "unknown"}`}
+                  title={a.classification_id ? `Cough · ${a.classification_id.slice(0, 8)}` : "Breathing and danger-sign check"}
                   location={`Caregiver ${a.caregiver_id?.slice(0, 6) ?? "—"}`}
                   timeAgo={timeAgo(a.created_at)}
                 />

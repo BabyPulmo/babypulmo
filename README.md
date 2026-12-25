@@ -10,8 +10,8 @@ Last checked 25 December 2026. Baby Pulmo is a working prototype. It is **not ye
 
 | Part | Status | Detail |
 |---|---|---|
-| Website and web demo | Working | `/demo` measures breathing rate from a real recording and runs the real decision rules |
-| Cough classifier | Not deployed | The illness shown in the demo is randomly simulated and labelled as such (`lib/classifier.ts`) |
+| Website and web demo | Working | `/demo` detects coughs in the browser (`lib/cough-detector.ts`), then applies WHO IMCI-based rules to age, counted breaths and danger signs (`lib/imci-check.ts`). The recording is not uploaded |
+| Cough classifier | Not deployed | No model identifies illness from a cough yet, and the demo does not show one (`lib/classifier.ts`) |
 | WhatsApp screening | Built, not connected | Needs WhatsApp credentials and a screening model (`app/api/webhook/whatsapp/route.ts`) |
 | Bangla guidance | Draft | Text works; the scripts still need clinician review and audio is not enabled (`clinical/README.md`) |
 | Health worker dashboard | Demo data | Shows live demo alerts; the map and login are not built (`app/chw/page.tsx`) |
@@ -29,7 +29,11 @@ Severity is decided by **fixed rules, not by an AI model** (`lib/claude.ts::deci
 
 Fast breathing for the child's age **always** alerts a health worker, whatever the cough sounds like.
 
-**Known limitation:** breathing rate is counted from sound peaks in the recording, so repeated coughs can be counted as breaths and cause false alarms. The counter has not been validated against a clinician's count.
+**Known limitations:**
+
+- In the web demo a person counts the breaths for 60 seconds. The automatic counter (`lib/respiratory-rate.ts`) can mistake repeated coughs for breaths, so nothing uses it until it is validated against a clinician's count.
+- Cough detection found 35 of 40 cough clips and wrongly accepted 8 of 160 other clips, mostly sneezes and laughter, from the public ESC-50 sound set. The threshold was chosen on those same clips, and it has not been tested on young children's coughs. It never changes the result.
+- The questions, rules and Bangla scripts in the check have not been reviewed by a clinician.
 
 ## §3 Carve-out — where LLMs ARE allowed (and why caregivers still never see one)
 
@@ -72,7 +76,7 @@ flowchart LR
 | Layer | Technology | Notes |
 |---|---|---|
 | User Interaction | Meta WhatsApp Cloud API (direct) | Built; not connected |
-| Audio Preprocessing | Browser respiratory-rate counter; server-side processing planned | Breathing rate is measured in the web demo today |
+| Audio Preprocessing | YAMNet cough detection in the browser; server-side processing planned | Used in the web demo. Detects the sound of a cough, not illness |
 | AI Intelligence | Wav2Vec2-XLSR-53 → int8 ONNX (6 classes) | Planned; not deployed. Optional chest X-ray model is a scaffold |
 | Knowledge Retrieval | Supabase Postgres, 10 sample WHO IMCI passages | Keyword lookup today; vector and hybrid search need the full corpus |
 | Decision Layer | Deterministic multi-modal severity table | **No LLM at runtime.** CXR override → tachypnea override → audio-class → fail-closed. Draft stock Bangla scripts. |

@@ -3,7 +3,7 @@ import { CtaBanner } from "@/components/CtaBanner";
 
 const ARCHITECTURE_CHIPS = [
   { label: "User Interaction", sub: "(web demo; WhatsApp planned)" },
-  { label: "Audio Processing", sub: "(breathing rate)" },
+  { label: "Audio Processing", sub: "(cough detection)" },
   { label: "AI Intelligence", sub: "(Wav2Vec2, planned)" },
   { label: "Knowledge Retrieval", sub: "(WHO IMCI passages)" },
   { label: "Decision Layer", sub: "(rules-gated)" },

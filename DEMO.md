@@ -4,12 +4,10 @@ A ~3-minute, click-by-click walkthrough for judges. Story-first, with the **live
 CHW dashboard and **live** analytics as the proof points. Honest framing throughout —
 the architecture is real; the model is still in training.
 
-> **The one rule:** never present the disease **classification** as a trained model —
-> it's simulated until the Wav2Vec2 model is trained (the `/demo` page shows an amber
-> "simulated" badge). Everything else is genuinely live and you should say so: real
-> in-browser cough recording, real breathing-rate measurement, the deterministic severity
-> engine, PostGIS routing, the realtime CHW dashboard, and the audit→Parquet→DuckDB
-> analytics. Lead with those; be candid about the one simulated piece.
+> **The one rule:** never say the AI detects pneumonia or any illness. It detects that a
+> recording **contains a cough**. Fixed rules based on WHO IMCI decide how urgent the case is,
+> from age, counted breaths and danger signs. A model that recognises illness is future work
+> and needs recordings labelled by doctors. The rules and Bangla scripts still need clinician review.
 
 ---
 
@@ -82,31 +80,23 @@ Each beat: **WHERE** you are · **DO** (what to click) · **SEE** (what renders)
   lives in a moment."
 - **DO:** Switch to Tab 3 (`/demo`).
 
-### Beat 3 — Record a real cough (LIVE) · Tab 3 `/demo` · ~50s
-This page is now interactive — it records from the mic, measures the **real** breathing
-rate from your audio, and runs the **real** decision engine.
-- **DO:** (Optional) set the **Age** slider to ~**9 months** and tick **Fever** — this
-  lowers the tachypnea threshold so a vigorous cough is more likely to escalate.
-- **DO:** Tap the blue **record** button (grant mic permission in pre-flight!), cough
-  into the laptop a few times for ~15 seconds, then tap the red **stop** button.
-- **SEE:** After a second: a classification, a confidence donut, the **measured breathing
-  rate** ("measured from your recording"), a color-coded **severity** with the reason
-  (e.g. "Fast-breathing (tachypnea) override"), the **Bangla guidance** text, and — if
-  severe — a red "escalated to CHW" banner.
-- **SAY:** "I just recorded a real cough. The system measured the breathing rate directly
-  from that audio — that's the WHO IMCI clinical signal — fed it into a deterministic
-  decision engine, and returned Bangla guidance. No LLM touched that decision."
-- **HONESTY (say it plainly, pointing at the amber badge):** "One honest note: the disease
-  classifier itself is **simulated** here — the model is in training. But everything else
-  is real: the breathing-rate measurement, the decision logic, the guidance, the audit
-  trail, and the escalation you're about to see."
-- **DO:** If the result shows the red "escalated" banner, say "watch — this just went to the
-  health worker" and switch to Tab 4. (If it didn't escalate, just switch to Tab 4 and use
-  the trigger in Beat 4.)
+### Beat 3 — Check a child (LIVE) · Tab 3 `/demo` · ~50s
+- **DO:** Tap the blue **record** button, cough two or three times, tap **stop**.
+- **SEE:** "Cough heard", with the times the coughing starts. If it says "No cough heard", record
+  again closer to the microphone. Sneezes and laughter can be mistaken for coughs.
+- **DO:** Set **Age** to **9 months** and type **56** as the breath count (the 60-second tap
+  counter is too long for a pitch; show it and tap **Cancel**). Answer **No** to every question
+  and tap **See the result**.
+- **SEE:** "See a health worker today", the reason, the Bangla guidance and the demo alert.
+- **SAY:** "AI in the browser confirmed this is a cough, and the recording never left this laptop.
+  Fixed rules based on WHO guidance decided the urgency. No LLM touched that decision."
+- **HONESTY:** "We don't claim to recognise pneumonia from the sound. That model comes next, once we
+  have recordings labelled by doctors."
+- **Optional:** change one danger sign to **Yes** to show "Go to hospital now".
 
 ### Beat 4 — It's already on the health worker's screen · Tab 4 `/chw` · ~40s
-- **SEE:** The CHW dashboard — KPI tiles and the live alert list. **If your Beat-3
-  recording was severe, the alert from it is already here** (top of the list, just arrived).
+- **SEE:** The CHW dashboard — KPI tiles and the live alert list. **The alert from
+  Beat 3 is already here** (top of the list, just arrived).
 - **SAY:** "And there it is — the case I just recorded, on the health worker's dashboard in
   real time, routed by PostGIS to the nearest available worker. No refresh, no polling."
 - **Fallback / encore (guaranteed live pop):** if Beat 3 didn't escalate, or to show it
@@ -173,9 +163,9 @@ Run these live to back up the architecture claims:
 ## Q&A cheat-sheet (honest answers to the likely questions)
 
 - **"Is the model real / trained?"** — "Not yet. The full training pipeline is written and
-  runs on a Colab GPU (`colab/train_wav2vec2.py`); today the endpoint returns a mock so we
-  can demo the whole system. Everything *around* the model — the deterministic decision
-  core, escalation, audit, dashboards — is real and running."
+  runs on a Colab GPU (`colab/train_wav2vec2.py`); the demo doesn't
+  pretend otherwise: its AI only confirms that a recording contains a cough, and fixed
+  WHO-based rules decide the urgency."
 - **"Where's the LLM, then?"** — "Never in front of caregivers. LLMs are used at build time,
   for one-shot knowledge ingestion, and in the read-only CHW investigation tool. The
   caregiver path is a deterministic rules table plus clinician-vetted Bangla scripts — by
@@ -208,7 +198,7 @@ Run these live to back up the architecture claims:
 
 ## One-line cheat sheet (tape to your laptop)
 
-`/` story → `/how-it-works` pipeline → `/demo` **record a real cough** (say: class is
-simulated, breathing-rate + decision are real) → `/chw` your severe case is already there
+`/` story → `/how-it-works` pipeline → `/demo` **record a real cough**, 9 months, 56 breaths
+(say: AI hears the cough, WHO-based rules decide) → `/chw` your alert is already there
 (or fire trigger) → `/docs` scroll to live analytics → close on "zero LLM in the caregiver
 path." Reset: `demo-trigger-alert.ts --cleanup`.
