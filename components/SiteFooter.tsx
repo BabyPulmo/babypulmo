@@ -6,6 +6,7 @@ const QUICK = [
 	{ label: 'For Health Workers', href: '/chw' },
 	{ label: 'Technology', href: '/technology' },
 	{ label: 'Impact', href: '/impact' },
+	{ label: 'Investment', href: '/investment' },
 ];
 
 const RESOURCES = [

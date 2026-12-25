@@ -25,3 +25,11 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
 .docs-table table { width: 100%; min-width: 36rem; }
 .docs-table th, .docs-table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
 .docs-table tr + tr td, .docs-table tbody td { border-top: 1px solid #e4e4e7; }
+
+/* /investment: full-height sections for presenting on a shared screen */
+.deck:fullscreen { overflow-y: auto; }
+.deck-slide { min-height: calc(100vh - 69px); scroll-margin-top: 69px; }
+.deck:fullscreen .deck-slide { min-height: 100vh; scroll-margin-top: 0; }
+.deck-bar { transform-box: fill-box; transform-origin: center; animation: deck-bar 600ms ease-out backwards; }
+@keyframes deck-bar { from { transform: scaleY(0.05); } }
+@media (prefers-reduced-motion: reduce) { .deck-bar { animation: none; } }
