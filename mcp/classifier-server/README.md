@@ -9,8 +9,8 @@ MCP server exposing Baby Pulmo's three runtime primitives — pediatric cough cl
 | Tool | Description |
 |---|---|
 | `classify_cough(audio_url)` | Wav2Vec2 6-class pediatric cough output + Grad-CAM + RR |
-| `score_severity({cough_class, confidence, breaths_per_min, age_months, fever, cxr_pneumonia_prob})` | Deterministic multi-modal severity decision (matches `lib/claude.ts::decideSeverityMultiModal`) |
-| `find_nearest_chw({lat, lon, radius_km})` | PostGIS Haversine over the CHW geo-index |
+| `score_severity({cough_class, confidence, breaths_per_min, age_months, fever, cxr_pneumonia_prob, cxr_consolidation_prob})` | Deterministic multi-modal severity decision (calls `lib/claude.ts::decideSeverityMultiModal`) |
+| `find_nearest_chw({lat, lon, radius_km})` | Nearest available CHW, if within the radius |
 
 ## Why MCP?
 
@@ -43,6 +43,7 @@ In `~/Library/Application Support/Claude/claude_desktop_config.json`:
       "env": {
         "CLASSIFIER_ENDPOINT": "https://your-modal-endpoint.modal.run",
         "CLASSIFIER_API_KEY": "...",
+        "SEVERITY_RULES_JSON": "contents of clinical/severity-rules.json, on one line",
         "SUPABASE_URL": "https://your.supabase.co",
         "SUPABASE_SERVICE_ROLE_KEY": "..."
       }
@@ -51,7 +52,7 @@ In `~/Library/Application Support/Claude/claude_desktop_config.json`:
 }
 ```
 
-When unset, every tool returns a deterministic mock response — useful for local development and judges who want to verify the wire format without provisioning a backend.
+Without `SEVERITY_RULES_JSON`, `score_severity` treats every class as urgent. Without the other settings, the other two tools return a sample response — useful for local development and judges who want to verify the wire format without provisioning a backend.
 
 ## Inspect
 

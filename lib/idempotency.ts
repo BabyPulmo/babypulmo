@@ -24,3 +24,10 @@ export async function claimMessage(messageId: string): Promise<boolean> {
   console.error("[idempotency] claimMessage error", error);
   return true;
 }
+
+// Lets a retry of this message be processed again, after a failure the caregiver was
+// not told about.
+export async function releaseMessage(messageId: string): Promise<void> {
+  const { error } = await supabaseAdmin.from("processed_messages").delete().eq("message_id", messageId);
+  if (error) console.error("[idempotency] releaseMessage error", error);
+}

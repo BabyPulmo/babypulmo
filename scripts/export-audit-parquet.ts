@@ -20,6 +20,7 @@ import { supabaseAdmin } from "../lib/supabase";
 
 const BUCKET = process.env.AUDIT_PARQUET_BUCKET || "lakehouse";
 const PREFIX = "audit_log";
+const PAGE_SIZE = 1000; // Supabase returns at most this many rows per request
 
 function previousDayUtcIso(): { startIso: string; endIso: string; partition: string } {
   const now = new Date();
@@ -29,17 +30,21 @@ function previousDayUtcIso(): { startIso: string; endIso: string; partition: str
   return { startIso: start.toISOString(), endIso: end.toISOString(), partition };
 }
 
-async function fetchAuditPartition(startIso: string, endIso: string) {
-  const { data, error } = await supabaseAdmin
-    .from("audit_log")
-    .select(
-      "id, created_at, event_type, payload, recording_id, classification_id, caregiver_id"
-    )
-    .gte("created_at", startIso)
-    .lt("created_at", endIso)
-    .order("created_at");
-  if (error) throw error;
-  return data ?? [];
+export async function fetchAuditPartition(startIso: string, endIso: string): Promise<AuditRow[]> {
+  const rows: AuditRow[] = [];
+  for (;;) {
+    const { data, error } = await supabaseAdmin
+      .from("audit_log")
+      .select("id, created_at, event_type, payload, recording_id, classification_id, caregiver_id")
+      .gte("created_at", startIso)
+      .lt("created_at", endIso)
+      .order("created_at")
+      .order("id")
+      .range(rows.length, rows.length + PAGE_SIZE - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < PAGE_SIZE) return rows;
+  }
 }
 
 interface AuditRow {
@@ -87,7 +92,7 @@ async function main() {
   if (dateArg) {
     partition = dateArg.split("=")[1];
     startIso = `${partition}T00:00:00.000Z`;
-    endIso = `${partition}T23:59:59.999Z`;
+    endIso = new Date(Date.parse(startIso) + 24 * 60 * 60 * 1000).toISOString();
   } else {
     ({ startIso, endIso, partition } = previousDayUtcIso());
   }
@@ -96,24 +101,15 @@ async function main() {
   const rows = await fetchAuditPartition(startIso, endIso);
   console.log(`[export] ${rows.length} rows`);
 
-  const flat = flattenForParquet(rows as AuditRow[]);
+  const flat = flattenForParquet(rows);
 
   if (dryRun) {
     console.log("[export] dry-run sample:", flat.slice(0, 3));
     return;
   }
 
-  const { parquetWriteFile } = await import("hyparquet-writer");
-  const os = await import("node:os");
-  const path = await import("node:path");
-  const tmpPath = path.join(os.tmpdir(), `${PREFIX}_${partition}.parquet`);
-  await parquetWriteFile({
-    filename: tmpPath,
-    columnData: columnize(flat)
-  });
-
-  const fs = await import("node:fs/promises");
-  const buf = await fs.readFile(tmpPath);
+  const { parquetWriteBuffer } = await import("hyparquet-writer");
+  const buf = Buffer.from(parquetWriteBuffer({ columnData: columnize(flat) }));
   const storagePath = `${PREFIX}/${PREFIX}_${partition}.parquet`;
   const up = await supabaseAdmin.storage
     .from(BUCKET)
@@ -123,12 +119,13 @@ async function main() {
   // Also write a manifest file pointing the /docs DuckDB-WASM cell at the
   // newest partition without having to list the bucket.
   const manifest = { latest: storagePath, partition, rowCount: flat.length, exportedAt: new Date().toISOString() };
-  await supabaseAdmin.storage
+  const manifestUpload = await supabaseAdmin.storage
     .from(BUCKET)
     .upload(`${PREFIX}/manifest.json`, JSON.stringify(manifest, null, 2), {
       contentType: "application/json",
       upsert: true
     });
+  if (manifestUpload.error) throw manifestUpload.error;
   console.log(`[export] uploaded ${storagePath} + manifest.json`);
 }
 
@@ -148,7 +145,9 @@ function columnize(rows: ReturnType<typeof flattenForParquet>) {
   });
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+if (process.argv[1]?.endsWith("export-audit-parquet.ts")) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

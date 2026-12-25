@@ -87,10 +87,12 @@ export function meetsTachypneaCriteria(
   breathsPerMin: number,
   ageMonths: number
 ): boolean {
-  if (ageMonths < 2) return breathsPerMin >= 60;
-  if (ageMonths < 12) return breathsPerMin >= 50;
-  if (ageMonths < 60) return breathsPerMin >= 40;
-  return false; // ≥5 yr — adult thresholds out of scope for this app
+  // ≥5 yr: out of scope for this app.
+  return ageMonths < 60 && breathsPerMin >= fastBreathingThreshold(ageMonths);
+}
+
+export function fastBreathingThreshold(ageMonths: number): number {
+  return ageMonths < 2 ? 60 : ageMonths < 12 ? 50 : 40;
 }
 
 // ────────────────── internal signal-processing helpers ──────────────────

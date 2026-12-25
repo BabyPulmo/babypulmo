@@ -1,25 +1,8 @@
 import { supabaseAdmin } from "./supabase";
 import type { ImciChunk, CoughClass } from "./types";
+import { embed } from "./embeddings";
 
 const COHERE_API_KEY = process.env.COHERE_API_KEY;
-
-async function embed(text: string): Promise<number[]> {
-  if (!process.env.OPENAI_API_KEY) {
-    // Demo fallback: return zero vector when OpenAI key is absent.
-    return new Array(3072).fill(0);
-  }
-  const res = await fetch("https://api.openai.com/v1/embeddings", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({ input: text, model: "text-embedding-3-large" })
-  });
-  if (!res.ok) throw new Error(`OpenAI embeddings ${res.status}`);
-  const data = await res.json();
-  return data.data[0].embedding;
-}
 
 function buildQuery(coughClass: CoughClass, ageMonths: number): string {
   return `${coughClass} pediatric child ${ageMonths} months severity assessment treatment protocol`;

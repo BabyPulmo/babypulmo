@@ -342,7 +342,7 @@ ROADMAP step.
 The canonical Tier-2 E2E test, once B1+B7 are done:
 
 1. Send any text to the WhatsApp number → expect the Bangla greeting.
-2. Reply with the child's age ("৯ মাস" or "9") → expect confirmation.
+2. Reply with the child's age ("৯ মাস" or "9 months") → expect confirmation.
 3. Send a 30-second voice note of a cough → within ~10 s expect a text card
    (class + confidence + severity) plus a Bangla audio note.
 4. If severity ≥ high: the seeded CHW's WhatsApp number receives the alert and a row

@@ -8,8 +8,8 @@ MCP server exposing CHW geo-routing and district-level load balancing for partne
 
 | Tool | Purpose |
 |---|---|
-| `nearest_chw(lat, lon, radius_km, max_results)` | PostGIS Haversine top-K |
-| `chw_load_balance(district, max_results)` | District-level workload-balanced ordering |
+| `nearest_chw(lat, lon, radius_km, max_results)` | Available workers within the radius, nearest first, with open alert counts |
+| `chw_load_balance(district, max_results)` | Available workers in a district, fewest open alerts first |
 
 ## Why
 

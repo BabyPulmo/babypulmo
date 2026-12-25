@@ -12,13 +12,20 @@
 // ──────────────────────────────────────────────────────────────────────────
 //
 // Pipeline (StateGraph):
-//   sample_case → generate_bangla_qa → simulate_audio_class → score → emit
+//   sample_case → generate_bangla_qa → simulate_audio_class → score_case → emit
 //
 // Run:
 //   npx tsx agents/langgraph-eval/graph.ts --n=20 > test-cases.jsonl
 
 import { StateGraph, END, START } from "@langchain/langgraph";
+import { readFileSync } from "node:fs";
+import { toRuntimeClass } from "../../lib/classifier";
 import { chat, llmConfigured } from "../../lib/llm";
+import { fastBreathingThreshold } from "../../lib/respiratory-rate";
+import type { ClassificationResult } from "../../lib/types";
+
+// lib/claude.ts reads the rules when it loads, so set them before importing it.
+process.env.SEVERITY_RULES_JSON ??= readFileSync("clinical/severity-rules.json", "utf8");
 
 interface EvalState {
   ageMonths: number;
@@ -35,7 +42,14 @@ interface EvalState {
 }
 
 const COUGH_CLASSES = ["healthy", "common_cold", "bronchiolitis", "pneumonia", "asthma", "croup"];
-const SEVERITIES = ["low", "moderate", "high", "critical"];
+const EXPECTED_SEVERITY: Record<string, string> = {
+  healthy: "low",
+  common_cold: "low",
+  asthma: "moderate",
+  bronchiolitis: "high",
+  croup: "high",
+  pneumonia: "critical"
+};
 
 
 async function sampleCase(_state: EvalState): Promise<Partial<EvalState>> {
@@ -53,13 +67,9 @@ async function sampleCase(_state: EvalState): Promise<Partial<EvalState>> {
     }
   }
   const ageMonths = 1 + Math.floor(Math.random() * 60);
-  // Expected severity is the ground-truth label the regression suite will
-  // assert against. Mirrors the SEVERITY_RULES table.
-  const sev = cls === "healthy"
-    ? "low"
-    : cls === "common_cold" || cls === "asthma"
-    ? "moderate"
-    : "high";
+  // What the clinical rules should give when breathing is not fast. Written out here,
+  // not read from the rules, so that a mistake in the rules shows up as a failure.
+  const sev = EXPECTED_SEVERITY[cls];
   return { ageMonths, expectedClass: cls, expectedSeverity: sev };
 }
 
@@ -117,14 +127,28 @@ async function simulateAudioClass(state: EvalState): Promise<Partial<EvalState>>
 }
 
 async function scoreNode(state: EvalState): Promise<Partial<EvalState>> {
-  // Stub — in production this calls decideSeverityMultiModal() and compares
-  // result to expectedSeverity.
-  return {
-    score: {
-      passed: true,
-      reason: "scaffold — full assertion happens in the regression runner"
-    }
-  };
+  const { decideSeverityMultiModal } = await import("../../lib/claude");
+  const input = state.syntheticInput!;
+  const decision = decideSeverityMultiModal({
+    classification: {
+      class: toRuntimeClass(input.cough_class),
+      confidence: input.confidence,
+      classProbs: {} as ClassificationResult["classProbs"],
+      modelVersion: "eval",
+      inferenceMs: 0
+    },
+    profile: input.profile,
+    breathsPerMin: input.breaths_per_min,
+    cxr: null
+  });
+  const fast =
+    input.breaths_per_min !== null &&
+    input.profile.ageMonths < 60 &&
+    input.breaths_per_min >= fastBreathingThreshold(input.profile.ageMonths);
+  const respiratory = ["pneumonia", "bronchiolitis", "croup"].includes(input.cough_class);
+  const expected = fast ? (respiratory ? "critical" : "high") : state.expectedSeverity;
+  const passed = decision.severity === expected && (!fast || decision.mustEscalate);
+  return { score: { passed, reason: `expected ${expected}, got ${decision.severity} (${decision.reason})` } };
 }
 
 const graph = new StateGraph<EvalState>({
@@ -140,22 +164,26 @@ const graph = new StateGraph<EvalState>({
   .addNode("sample_case", sampleCase)
   .addNode("generate_bangla_qa", generateBanglaQa)
   .addNode("simulate_audio_class", simulateAudioClass)
-  .addNode("score", scoreNode)
+  .addNode("score_case", scoreNode)
   .addEdge(START, "sample_case")
   .addEdge("sample_case", "generate_bangla_qa")
   .addEdge("generate_bangla_qa", "simulate_audio_class")
-  .addEdge("simulate_audio_class", "score")
-  .addEdge("score", END)
+  .addEdge("simulate_audio_class", "score_case")
+  .addEdge("score_case", END)
   .compile();
 
 async function main() {
   const args = process.argv.slice(2);
   const nArg = args.find((a) => a.startsWith("--n="));
   const n = nArg ? parseInt(nArg.split("=")[1], 10) : 5;
+  let failed = 0;
   for (let i = 0; i < n; i++) {
     const result = await graph.invoke({} as EvalState);
     process.stdout.write(JSON.stringify(result) + "\n");
+    if (!result.score?.passed) failed++;
   }
+  console.error(`${n - failed}/${n} cases passed`);
+  if (failed > 0) process.exitCode = 1;
 }
 
 if (process.argv[1].endsWith("graph.ts")) {

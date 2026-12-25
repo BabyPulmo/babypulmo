@@ -26,13 +26,13 @@ Read `ARCHITECTURE.md` §3 before adding any AI dependency.
 ```bash
 npm install
 npm run dev               # Next.js dev server localhost:3000
-npm run typecheck         # tsc --noEmit
+npm run type-check         # tsc --noEmit
 npm run lint              # eslint
 npx tsx scripts/build-contextual-chunks.ts --dry-run --first=3   # smoke-test ingest
 npx tsx scripts/export-audit-parquet.ts                          # Lakehouse export
 ```
 
-No test suite shipped yet (build-time eval lives in `agents/langgraph-eval/`).
+`npm test` runs `tests/`; the build-time eval lives in `agents/langgraph-eval/`.
 
 ## Repo map
 

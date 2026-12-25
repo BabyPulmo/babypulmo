@@ -13,8 +13,8 @@
 
 import { supabaseAdmin } from "../lib/supabase";
 import { chat, llmConfigured } from "../lib/llm";
+import { embed } from "../lib/embeddings";
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 const CONTEXT_PROMPT = (chunk: {
   source: string;
@@ -45,21 +45,6 @@ async function llmContext(chunk: ChunkRow): Promise<string> {
     return `[${chunk.source} · ${chunk.age_range}] ${chunk.title}. Applies to caregiver questions about pediatric respiratory symptoms in the ${chunk.age_range} age band.`;
   }
   return chat([{ role: "user", content: CONTEXT_PROMPT(chunk) }], { maxTokens: 200 });
-}
-
-async function embed(text: string): Promise<number[]> {
-  if (!OPENAI_API_KEY) return new Array(3072).fill(0);
-  const res = await fetch("https://api.openai.com/v1/embeddings", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({ input: text, model: "text-embedding-3-large" })
-  });
-  if (!res.ok) throw new Error(`OpenAI embeddings ${res.status}`);
-  const data = await res.json();
-  return data.data[0].embedding;
 }
 
 async function main() {

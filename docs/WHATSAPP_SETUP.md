@@ -96,7 +96,8 @@ From the phone you registered in step 1, send a WhatsApp message to the test num
 | You send | Expected reply |
 |---|---|
 | `hi` | Bangla greeting asking for a cough voice note |
-| `2` (child's age in years) | "ধন্যবাদ! … ২ বছর …" confirmation |
+| `৮ মাস` or `2 years` (child's age, with its unit) | "ধন্যবাদ! … মাস …" confirmation. A bare number is asked again |
+| Shared location | Confirmation. Needs the `latitude` and `longitude` columns in `supabase/schema.sql` |
 | a voice note | **Until a cough model is deployed:** the "screening temporarily unavailable, see a health worker" notice. **With a model:** a result card + Bangla guidance |
 
 What the reply depends on:

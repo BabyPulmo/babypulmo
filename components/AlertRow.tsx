@@ -1,4 +1,4 @@
-type Severity = "critical" | "high" | "moderate" | "low";
+import type { Severity } from "@/lib/types";
 
 interface AlertRowProps {
   severity: Severity;

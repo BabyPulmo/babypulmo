@@ -6,7 +6,7 @@
 //     baby that young with a cough is never told to stay home
 //   - without a usable breath count, the answer is never "care at home"
 // Not yet reviewed by a clinician.
-import { meetsTachypneaCriteria } from "./respiratory-rate";
+import { fastBreathingThreshold, meetsTachypneaCriteria } from "./respiratory-rate";
 import type { RecommendedAction, Severity } from "./types";
 
 export const DANGER_SIGNS = [
@@ -34,9 +34,7 @@ export function signsForAge(ageMonths: number): readonly { id: DangerSignId; lab
   return ageMonths < 2 ? [...DANGER_SIGNS, YOUNG_INFANT_SIGN] : DANGER_SIGNS;
 }
 
-export function fastBreathingThreshold(ageMonths: number): number {
-  return ageMonths < 2 ? 60 : ageMonths < 12 ? 50 : 40;
-}
+export { fastBreathingThreshold };
 
 export function isPlausibleBreathCount(n: number): boolean {
   return Number.isInteger(n) && n >= MIN_BREATHS && n <= MAX_BREATHS;

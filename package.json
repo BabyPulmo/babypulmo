@@ -8,11 +8,12 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "npx --yes tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "ingest:imci": "tsx --env-file-if-exists=.env.local scripts/ingest_imci.ts",
+    "submit:templates": "tsx --env-file-if-exists=.env.local scripts/submit-templates.ts"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.29.0",
-    "@langchain/anthropic": "^0.3.7",
     "@langchain/langgraph": "^0.2.27",
     "@modelcontextprotocol/sdk": "^1.0.4",
     "@supabase/supabase-js": "^2.45.4",
@@ -36,9 +37,11 @@
     "eslint": "^8.57.0",
     "eslint-config-next": "14.2.18",
     "hyparquet": "^1.26.0",
+    "pdfjs-dist": "^6.5.438",
     "pg": "^8.21.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.10",
+    "tsx": "^4.23.16",
     "typescript": "^5.5.4"
   }
 }

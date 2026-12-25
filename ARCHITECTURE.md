@@ -130,7 +130,7 @@ Each of these carve-outs is documented in the referenced file's README so any re
 
 ## Responsible AI design choices
 
-1. **Rules-gated, multi-modal severity + no runtime LLM.** `decideSeverityMultiModal()` in `lib/claude.ts` is a deterministic function over three inputs: (a) audio class + confidence from the Wav2Vec2 classifier, (b) `breathsPerMin` from the envelope-peak respiratory-rate counter (`lib/respiratory-rate.ts`), and (c) `ChildProfile` (age, sex, fever, symptom-days) (only age is collected on WhatsApp today). Bangla guidance is served from `STOCK_BANGLA` in `lib/tts.ts` — pre-written draft scripts, one per `(class, severity)` tuple. No model writes new prose at request time, so every word can be reviewed by a clinician in advance; that review is still pending. The WHO IMCI tachypnea criterion (≥50 bpm 2–12mo, ≥40 bpm 12–60mo) is a hard escalation override that fires for every cough class: `critical` when the audio also suggests pneumonia, bronchiolitis or croup (confidence ≥ 0.3), otherwise `high`. **Known limitation:** the counter can mistake repeated coughs for breaths, so false alarms are expected until it is validated. The web demo does not use this function: it applies `decideImciCheck()` in `lib/imci-check.ts` to age, a person's 60-second breath count and danger signs, with no cough class.
+1. **Rules-gated, multi-modal severity + no runtime LLM.** `decideSeverityMultiModal()` in `lib/claude.ts` is a deterministic function over three inputs: (a) audio class + confidence from the Wav2Vec2 classifier, (b) `breathsPerMin` from the envelope-peak respiratory-rate counter (`lib/respiratory-rate.ts`), and (c) `ChildProfile` (age, sex, fever, symptom-days) (only age is collected on WhatsApp today). Bangla guidance is served from `STOCK_BANGLA` in `lib/tts.ts` — pre-written draft scripts, one per `(class, severity)` tuple. No model writes new prose at request time, so every word can be reviewed by a clinician in advance; that review is still pending. The WHO IMCI tachypnea criterion (≥50 bpm 2–12mo, ≥40 bpm 12–60mo) is a hard escalation override that fires for every cough class: `critical` when the audio also suggests pneumonia, bronchiolitis or croup (confidence ≥ 0.3), otherwise `high`. A class the rules table marks `critical` always alerts a health worker, however low the confidence; less urgent classes need 0.5. This is a safety default and still needs clinician review. **Known limitation:** the counter can mistake repeated coughs for breaths, so false alarms are expected until it is validated. The web demo does not use this function: it applies `decideImciCheck()` in `lib/imci-check.ts` to age, a person's 60-second breath count and danger signs, with no cough class.
 
 2. **Decision-support framing.** All caregiver-facing language says "the cough shows signs of X, see a doctor" — never "your child has X."
 
@@ -147,7 +147,7 @@ Each of these carve-outs is documented in the referenced file's README so any re
 ```
 app/
   api/
-    webhook/whatsapp/route.ts          → orchestrator (audio + optional CXR → classifier → RR → RAG → decideSeverityMultiModal → stock TTS → escalation)
+    webhook/whatsapp/route.ts          → checks the signature, handles each message once, hands it to lib/screening.ts
     classify/route.ts                  → direct classifier proxy (testing only)
     chw/investigate/route.ts           → LangGraph CHW investigation agent endpoint (Phase 3F)
     docs/audit-manifest/route.ts       → manifest JSON for /docs DuckDB-WASM cell (Phase 1D)
@@ -163,12 +163,14 @@ app/
 
 lib/
   supabase.ts                          → service-role + anon clients
-  types.ts                             → CoughClass, Severity, ClassificationResult, Guidance, MultiModalInput, ChildProfile, CxrSignal
+  types.ts                             → CoughClass, Severity, ClassificationResult, MultiModalInput, ChildProfile, CxrSignal
   classifier.ts                        → wraps Modal endpoint; reads breathsPerMin + rrConfidence when the classifier supplies them; errors when none is deployed
   respiratory-rate.ts                  → envelope-peak breath counter + WHO IMCI tachypnea thresholds (meetsTachypneaCriteria)
   cxr-vision.ts                        → TorchXrayVision DenseNet121 client (Phase 3A) + cxrPneumoniaPositive threshold
-  whisper.ts                           → Whisper Bangla onboarding ASR client + parseBanglaAgeYears (Phase 2F + 3E)
+  whisper.ts                           → Whisper Bangla onboarding ASR client + parseAgeMonths (Phase 2F + 3E)
   rag.ts                               → Contextual RAG retrieveImci + Hybrid Search retrieveImciHybrid + Cohere rerank
+  screening.ts                         → WhatsApp flow: age, location, classifier → decideSeverityMultiModal → escalation → guidance → audit
+  embeddings.ts                        → the one text-embedding client (app, ingest scripts, imci-rag-server)
   claude.ts                            → SEVERITY_RULES + decideSeverityMultiModal (CXR override → tachypnea → audio_class → fail-closed)
   tts.ts                               → GCP Bangla TTS + STOCK_BANGLA + content-hash cache
   escalation.ts                        → find_nearest_chw via PostGIS

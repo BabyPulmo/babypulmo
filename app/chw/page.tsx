@@ -1,22 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { supabaseAnon, isSupabaseBrowserConfigured } from "@/lib/supabase";
 import { KpiTile } from "@/components/KpiTile";
 import { AlertRow } from "@/components/AlertRow";
-
-interface Alert {
-  id: string;
-  classification_id: string | null;
-  caregiver_id: string;
-  chw_id: string;
-  severity: "critical" | "high" | "moderate";
-  status: "pending" | "acknowledged" | "resolved" | "failed";
-  created_at: string;
-  acknowledged_at: string | null;
-  resolved_at: string | null;
-}
+import { useAlerts } from "./useAlerts";
 
 const SIDEBAR = [
   { label: "Dashboard", href: "/chw", active: true },
@@ -35,43 +23,7 @@ function timeAgo(iso: string): string {
 }
 
 export default function ChwDashboard() {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isSupabaseBrowserConfigured) {
-      setLoadError("The alert feed is not configured on this deployment.");
-      setLoading(false);
-      return;
-    }
-    const load = async () => {
-      const { data, error } = await supabaseAnon
-        .from("alerts")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (error) setLoadError("Could not load alerts right now.");
-      setAlerts((data as Alert[]) ?? []);
-      setLoading(false);
-    };
-    load();
-
-    const channel = supabaseAnon
-      .channel("alerts-realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "alerts" },
-        (payload) => {
-          setAlerts((prev) => [payload.new as Alert, ...prev]);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      channel.unsubscribe();
-    };
-  }, []);
+  const { alerts, loading, loadError } = useAlerts();
 
   const kpi = useMemo(() => {
     const newAlerts = alerts.filter((a) => a.status === "pending").length;

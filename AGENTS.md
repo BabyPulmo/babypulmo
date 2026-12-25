@@ -17,7 +17,7 @@ cp .env.example .env.local   # fill secrets per .env.example header comments
 
 ```bash
 npm run dev          # Next.js dev server on :3000
-npm run typecheck    # tsc --noEmit
+npm run type-check    # tsc --noEmit
 npm run lint         # eslint
 npm run build        # production build
 ```
