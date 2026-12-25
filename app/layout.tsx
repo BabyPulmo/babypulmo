@@ -19,9 +19,9 @@ const bengali = Noto_Sans_Bengali({
   variable: "--font-bengali"
 });
 
-const TITLE = "Baby Pulmo — AI Pediatric Cough Diagnostic";
+const TITLE = "Baby Pulmo: cough screening for children";
 const DESCRIPTION =
-  "Bangla voice-first WhatsApp AI that classifies pediatric respiratory disease from a 30-second cough recording.";
+  "A prototype for screening children's coughs in rural Bangladesh, with Bangla guidance and referral to health workers.";
 const SITE_URL = "https://babypulmo.com";
 
 // schema.org structured data, rendered into the server HTML.

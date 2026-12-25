@@ -1,44 +1,40 @@
+import Link from "next/link";
 import { TechSourceCard } from "@/components/TechSourceCard";
-
-const SWATCHES = [
-  { name: "Primary Blue", hex: "#1A6AD4", bg: "bg-pulmo-blue" },
-  { name: "Health Green", hex: "#1B7F45", bg: "bg-pulmo-green" },
-  { name: "Alert Gold", hex: "#F2C94C", bg: "bg-pulmo-gold" },
-  { name: "Medium Blue", hex: "#1559B0", bg: "bg-pulmo-medium" },
-  { name: "Deep Brand", hex: "#1F3937", bg: "bg-pulmo-deep" },
-  { name: "Surface", hex: "#F5F7FA", bg: "bg-pulmo-surface border border-slate-200" }
-];
-
-const ICONS = [
-  { label: "RECORD", icon: "●" },
-  { label: "AUDIO", icon: "≋" },
-  { label: "AI", icon: "⌖" },
-  { label: "MEDICAL", icon: "✚" },
-  { label: "TIME", icon: "◷" },
-  { label: "REPORT", icon: "▤" },
-  { label: "SAFETY", icon: "✿" },
-  { label: "SYNC", icon: "↻" }
-];
 
 export default function TechnologyPage() {
   return (
-    <div className="space-y-16 pb-16">
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-6 py-16">
-          <h1 className="text-center text-3xl font-bold tracking-tight text-pulmo-blue">
-            BUILT WITH RESEARCH. POWERED BY TECHNOLOGY.
-          </h1>
-          <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-pulmo-blue" />
+    <section className="bg-white">
+      <div className="mx-auto max-w-7xl px-6 py-16">
+        <h1 className="text-center text-3xl font-bold tracking-tight text-pulmo-blue">TECHNOLOGY</h1>
+        <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-pulmo-blue" />
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <TechSourceCard icon="◫" title="Coswara Dataset" sub="5,000+ South Asian respiratory samples" />
-            <TechSourceCard icon="▶" title="COUGHVID" sub="Video dataset for cough understanding" />
-            <TechSourceCard icon="✚" title="WHO IMCI" sub="Global clinical guidelines" />
-            <TechSourceCard icon="◐" title="DGHS Protocols" sub="Bangladesh pediatric care standards" />
-            <TechSourceCard icon="✿" title="Explainable AI" sub="Grad-CAM visual insights" />
-          </div>
+        <h2 className="mt-12 text-xl font-semibold text-pulmo-deep">In use today</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <TechSourceCard icon="≋" title="Breathing-rate counter" sub="Runs in your browser, on your own recording" />
+          <TechSourceCard icon="◆" title="Fixed decision rules" sub="Each result shows which rule decided it" />
+          <TechSourceCard icon="✚" title="WHO IMCI" sub="Fast-breathing thresholds and sample guidance passages" />
         </div>
-      </section>
-    </div>
+
+        <h2 className="mt-12 text-xl font-semibold text-pulmo-deep">Planned cough model</h2>
+        <p className="mt-2 max-w-3xl text-sm text-slate-600">
+          No trained model has been released. Public recordings are useful for early training, but
+          they have too little clinician-labelled illness data for children under 5. A reliable
+          model needs new recordings labelled by clinicians.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <TechSourceCard icon="◫" title="Coswara" sub="COVID-19 study with recordings from 2,600+ people" />
+          <TechSourceCard icon="▶" title="COUGHVID" sub="25,000+ crowdsourced cough recordings" />
+          <TechSourceCard icon="◐" title="ICBHI" sub="Respiratory sound recordings" />
+        </div>
+
+        <p className="mt-12 text-sm text-slate-600">
+          More detail is in the{" "}
+          <Link href="/docs#architecture" className="font-semibold text-pulmo-blue underline">
+            architecture documentation
+          </Link>
+          .
+        </p>
+      </div>
+    </section>
   );
 }

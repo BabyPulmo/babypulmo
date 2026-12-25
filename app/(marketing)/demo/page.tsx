@@ -31,8 +31,10 @@ export default function DemoPage() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <h1 className="text-center text-3xl font-bold tracking-tight text-pulmo-blue">LIVE DEMO</h1>
         <p className="mt-2 text-center text-sm text-slate-600">
-          Record a real cough — we measure the breathing rate from your audio and run the real
-          decision engine.
+          Record a cough to see how the decision rules work. Your breathing rate is measured from the
+          recording; the illness shown is simulated. This is not medical advice.
+          <br />
+          Your recording is uploaded and stored so we can run the demo.
         </p>
 
         <div className="mt-12 grid items-start gap-12 lg:grid-cols-2">
@@ -42,7 +44,7 @@ export default function DemoPage() {
 
             <div className="mx-auto max-w-[280px] space-y-3 rounded-2xl border border-slate-100 bg-pulmo-surface p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Child profile (changes the decision)
+                Child profile
               </p>
               <label className="block text-sm text-pulmo-deep">
                 Age: <span className="font-semibold">{ageMonths} months</span>
@@ -62,6 +64,9 @@ export default function DemoPage() {
                 <input type="checkbox" checked={fever} onChange={(e) => setFever(e.target.checked)} />
                 Fever reported
               </label>
+              <p className="text-[11px] text-slate-600">
+                Age changes the decision. Fever is recorded but does not change it yet.
+              </p>
             </div>
           </div>
 
@@ -91,8 +96,8 @@ export default function DemoPage() {
 
                   {result.simulated && (
                     <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                      ⚠ Simulated diagnosis ({result.modelVersion}). The disease model is still in
-                      training, so the class above is randomly generated. The breathing rate,
+                      ⚠ Simulated diagnosis ({result.modelVersion}). No cough model is available
+                      yet, so the class above is randomly generated. The breathing rate,
                       severity rules and Bangla guidance below are the real engine, applied to that
                       simulated class. This is not a medical result.
                     </p>
@@ -129,7 +134,7 @@ export default function DemoPage() {
                       <audio controls src={result.audioUrl} className="mt-2 w-full" />
                     )}
                     <p className="mt-1 text-[10px] text-slate-600">
-                      Deterministic decision + clinician-vetted stock script — no runtime LLM
+                      Fixed rules and a pre-written draft script, not yet reviewed by a clinician
                       (<code className="font-mono">lib/claude.ts</code>, <code className="font-mono">lib/tts.ts</code>).
                     </p>
                   </div>
@@ -168,7 +173,7 @@ export default function DemoPage() {
           <code className="font-mono">lib/claude.ts::decideSeverityMultiModal</code> (deterministic).
           The breathing rate is measured in your browser by{" "}
           <code className="font-mono">lib/respiratory-rate.ts</code>. Bangla guidance is a
-          clinician-vetted stock script per <code className="font-mono">ARCHITECTURE.md §3</code>.
+          pre-written draft that still needs clinician review.
         </p>
       </div>
     </section>
