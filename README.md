@@ -1,4 +1,4 @@
-# Baby Pulmo — AI Pediatric Cough Diagnostic
+# Baby Pulmo: cough screening for children
 
 > A prototype for screening children's coughs over WhatsApp, in Bangla, using a 30-second recording.
 

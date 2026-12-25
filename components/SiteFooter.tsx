@@ -10,10 +10,8 @@ const QUICK = [
 
 const RESOURCES = [
 	{ label: 'Documentation', href: '/docs' },
-	{ label: 'Research', href: '/docs' },
-	{ label: 'Guidelines', href: '/docs' },
-	{ label: 'Privacy Policy', href: '/docs' },
-	{ label: 'Terms of Use', href: '/docs' },
+	{ label: 'Current status', href: '/docs#current-status' },
+	{ label: 'Source code', href: 'https://github.com/BabyPulmo/babypulmo' },
 ];
 
 export function SiteFooter() {
@@ -28,14 +26,11 @@ export function SiteFooter() {
 						</span>
 					</div>
 					<p className='mt-3 max-w-xs text-sm text-slate-400'>
-						AI Pediatric Cough Diagnostic for Rural Bangladesh. Empowering
-						health workers and caregivers.
+						A cough screening prototype for children in rural Bangladesh.
 					</p>
 					<div className='mt-4 flex gap-3' aria-label='Social links'>
 						<SocialIcon label='GitHub' href='https://github.com/BabyPulmo' />
 						<SocialIcon label='Email' href='mailto:hello@babypulmo.com' />
-						<SocialIcon label='Podcast' href='#' />
-						<SocialIcon label='YouTube' href='#' />
 					</div>
 				</div>
 				<div>
@@ -80,7 +75,7 @@ export function SiteFooter() {
 			<div className='border-t border-slate-700/40 bg-pulmo-deep'>
 				<div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-slate-400 sm:flex-row'>
 					<span>© 2026 Baby Pulmo. All rights reserved.</span>
-					<span>Designed for Rural Health · v1.0.2 Stable</span>
+					<span>Prototype. Not a medical device.</span>
 				</div>
 			</div>
 		</footer>

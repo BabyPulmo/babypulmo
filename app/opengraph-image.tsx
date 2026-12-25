@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // Social preview card (og:image / twitter:image) for every page.
-export const alt = "Baby Pulmo: AI pediatric cough screening on WhatsApp";
+export const alt = "Baby Pulmo: a cough screening prototype for children";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,7 +22,7 @@ export default function OpengraphImage() {
       >
         <div style={{ fontSize: 88, fontWeight: 700 }}>Baby Pulmo</div>
         <div style={{ fontSize: 40, marginTop: 24, maxWidth: 950 }}>
-          AI pediatric cough screening for rural Bangladesh, delivered over WhatsApp
+          A cough screening prototype for children in rural Bangladesh
         </div>
       </div>
     ),

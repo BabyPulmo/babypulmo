@@ -19,13 +19,8 @@ interface Alert {
 }
 
 const SIDEBAR = [
-  { label: "CHW Dashboard", href: "/chw", active: true },
-  { label: "Alerts", href: "/chw", badge: "●" },
-  { label: "Patients", href: "/chw" },
-  { label: "Map View", href: "/chw" },
-  { label: "Reports", href: "/chw" },
-  { label: "Audio Library", href: "/chw" },
-  { label: "Settings", href: "/chw" }
+  { label: "Dashboard", href: "/chw", active: true },
+  { label: "Investigation", href: "/chw/investigate" }
 ];
 
 function timeAgo(iso: string): string {
@@ -81,8 +76,8 @@ export default function ChwDashboard() {
   const kpi = useMemo(() => {
     const newAlerts = alerts.filter((a) => a.status === "pending").length;
     const high = alerts.filter((a) => a.severity === "critical" || a.severity === "high").length;
-    const referrals = alerts.filter((a) => a.status === "resolved").length;
-    return { newAlerts, total: alerts.length, high, referrals };
+    const resolved = alerts.filter((a) => a.status === "resolved").length;
+    return { newAlerts, total: alerts.length, high, resolved };
   }, [alerts]);
 
   return (
@@ -93,7 +88,7 @@ export default function ChwDashboard() {
           <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             CHW Console
           </p>
-          <p className="px-2 text-xs text-slate-500">Rural Health Center</p>
+          <p className="px-2 text-xs text-slate-500">Demo view</p>
           <nav className="mt-3 space-y-1">
             {SIDEBAR.map((s) => (
               <Link
@@ -106,11 +101,6 @@ export default function ChwDashboard() {
                 }`}
               >
                 {s.label}
-                {s.badge && (
-                  <span className="rounded-full bg-red-500 px-1.5 text-[10px] text-white">
-                    {s.badge}
-                  </span>
-                )}
               </Link>
             ))}
           </nav>
@@ -124,20 +114,20 @@ export default function ChwDashboard() {
             FOR HEALTH WORKERS
           </h1>
           <p className="mt-2 text-center text-sm text-slate-600">
-            Real-time alerts. Smarter triage. Faster response.
+            A preview of the alert dashboard, using demo data only. Alerts from the demo page appear here live.
           </p>
         </header>
 
         {/* KPI grid */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <KpiTile icon="◆" value={kpi.newAlerts} label="NEW ALERTS" accent="blue" />
-          <KpiTile icon="◫" value={kpi.total} label="TOTAL PATIENTS" accent="blue" />
+          <KpiTile icon="◫" value={kpi.total} label="TOTAL ALERTS" accent="blue" />
           <KpiTile icon="!" value={kpi.high} label="HIGH RISK" sub="Critical + High" accent="red" />
-          <KpiTile icon="↗" value={kpi.referrals} label="REFERRALS" sub="Resolved" accent="green" />
+          <KpiTile icon="↗" value={kpi.resolved} label="RESOLVED" accent="green" />
         </div>
 
-        {/* Recent Alerts + Map */}
-        <div className="grid gap-4 lg:grid-cols-2">
+        {/* Recent alerts */}
+        <div>
           <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-pulmo-deep">Recent Alerts</h2>
@@ -156,7 +146,7 @@ export default function ChwDashboard() {
 
             {!loading && !loadError && alerts.length === 0 && (
               <p className="mt-4 rounded-lg border border-dashed border-slate-200 bg-pulmo-surface p-6 text-center text-sm text-slate-500">
-                No alerts yet. A cough recording to the Baby Pulmo WhatsApp number triggers one.
+                No alerts yet. A severe result on the demo page creates one.
               </p>
             )}
 
@@ -173,21 +163,6 @@ export default function ChwDashboard() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-pulmo-deep">Patient Location Map</h2>
-            </div>
-            <div className="mt-4 aspect-square overflow-hidden rounded-lg border border-slate-100 bg-pulmo-surface">
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-pulmo-blue/10 via-pulmo-green/10 to-pulmo-gold/10 text-center">
-                <p className="max-w-xs px-4 text-xs text-slate-500">
-                  Mapbox tile map placeholder. Wire to PostGIS{" "}
-                  <code className="font-mono">chw_registry</code> with{" "}
-                  <code className="font-mono">NEXT_PUBLIC_MAPBOX_TOKEN</code>. See{" "}
-                  <code className="font-mono">design.md §7</code>.
-                </p>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ export function TechSourceCard({ icon, title, sub }: TechSourceCardProps) {
         {icon}
       </span>
       <h3 className="mt-3 text-sm font-semibold text-pulmo-deep">{title}</h3>
-      <p className="mt-1 max-w-[18ch] text-xs text-slate-500">{sub}</p>
+      <p className="mt-1 max-w-[28ch] text-xs text-slate-600">{sub}</p>
     </div>
   );
 }

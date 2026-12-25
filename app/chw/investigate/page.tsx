@@ -5,7 +5,7 @@
 // like "show me Bogura pneumonia cases last week with confidence < 0.6";
 // the agent decomposes → SQL → IMCI RAG → Bangla summary.
 //
-// READ-ONLY by RLS at the database layer. The agent has zero write access.
+// Prototype: the agent answers from one canned row and never touches the database.
 // Caregiver runtime path remains deterministic + LLM-free.
 
 "use client";
@@ -37,7 +37,7 @@ export default function InvestigatePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question })
       });
-      if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+      if (!res.ok) throw new Error(res.status === 429 ? "Too many questions. Please wait a few minutes." : "The investigation failed. Please try again later.");
       const data = (await res.json()) as InvestigationResult;
       setResult(data);
     } catch (e) {
@@ -51,9 +51,12 @@ export default function InvestigatePage() {
     <div className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-2xl font-semibold">CHW Investigation</h1>
       <p className="mt-2 text-sm text-zinc-600">
-        Natural-language queries over the audit log. Read-only — this dashboard cannot send a
-        caregiver message, change a severity, or trigger an escalation. Every query + agent
-        reasoning step is logged for BMRC review.
+        A prototype for asking questions about screening cases and getting a Bangla summary. It
+        cannot message caregivers, change a severity, or trigger an alert.
+      </p>
+      <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        Sample data only. Every question is answered from the same example case, not from real
+        records. Your question is sent to an outside AI service, so do not enter patient details.
       </p>
 
       <div className="mt-6 space-y-3">
@@ -91,7 +94,7 @@ export default function InvestigatePage() {
           )}
           {result.plannedSql && (
             <details className="rounded-md border p-4">
-              <summary className="cursor-pointer text-sm font-semibold">Planned SQL</summary>
+              <summary className="cursor-pointer text-sm font-semibold">Example SQL (not run)</summary>
               <pre className="mt-2 overflow-x-auto rounded bg-zinc-900 p-3 text-xs text-zinc-100">
                 {result.plannedSql.trim()}
               </pre>
@@ -100,9 +103,9 @@ export default function InvestigatePage() {
           {result.sqlResult && result.sqlResult.length > 0 && (
             <details className="rounded-md border p-4" open>
               <summary className="cursor-pointer text-sm font-semibold">
-                Matching cases ({result.sqlResult.length})
+                Sample case ({result.sqlResult.length})
               </summary>
-              <table className="mt-3 w-full table-auto text-xs">
+              <div className="overflow-x-auto"><table className="mt-3 w-full table-auto text-xs">
                 <thead className="bg-zinc-100 text-left">
                   <tr>
                     {Object.keys(result.sqlResult[0]).map((k) => (
@@ -121,16 +124,15 @@ export default function InvestigatePage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </details>
           )}
         </section>
       )}
 
       <footer className="mt-12 border-t pt-6 text-xs text-zinc-500">
-        Clinical posture: this investigation dashboard is CHW-side tooling. Caregiver-facing
-        decisions remain deterministic + clinician-vetted stock-script (no runtime LLM). See{" "}
-        <a href="/docs" className="underline">ARCHITECTURE</a> §3 carve-out.
+        AI is used here only to help health workers. Guidance for caregivers comes from fixed rules
+        and pre-written scripts. See the <a href="/docs#architecture" className="underline">architecture</a>.
       </footer>
     </div>
   );

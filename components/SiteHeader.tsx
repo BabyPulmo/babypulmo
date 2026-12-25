@@ -6,7 +6,7 @@ const NAV = [
   { label: "For Health Workers", href: "/chw" },
   { label: "Technology", href: "/technology" },
   { label: "Impact", href: "/impact" },
-  { label: "About Us", href: "/docs" }
+  { label: "Docs", href: "/docs" }
 ];
 
 export function SiteHeader() {
@@ -31,12 +31,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <button
-            aria-label="EN / বাং language toggle"
-            className="hidden rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:border-pulmo-blue hover:text-pulmo-blue sm:inline-flex"
-          >
-            EN / বাং
-          </button>
           <Link
             href="/demo"
             className="rounded-lg bg-pulmo-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-pulmo-medium"
