@@ -63,8 +63,8 @@ Baby Pulmo implements all 8 layers of a standard AI-native reference architectur
                   │   3. ChildProfile (age/fever/    │
                   │      symptom-days from WhatsApp  │
                   │      Q&A)                        │
-                  │  Rule: WHO tachypnea + respiratoy│
-                  │   class ⇒ critical override.     │
+                  │  Rule: WHO tachypnea always      │
+                  │   escalates (high or critical).  │
                   │  Output: stock Bangla script.    │
                   │  No LLM at runtime.              │
                   └─────────────┬───────────────────┘
@@ -130,7 +130,7 @@ Each of these carve-outs is documented in the referenced file's README so any re
 
 ## Responsible AI design choices
 
-1. **Rules-gated, multi-modal severity + no runtime LLM.** `decideSeverityMultiModal()` in `lib/claude.ts` is a deterministic function over three inputs: (a) audio class + confidence from the Wav2Vec2 classifier, (b) `breathsPerMin` from the envelope-peak respiratory-rate counter (`lib/respiratory-rate.ts`), and (c) `ChildProfile` (age, sex, fever, symptom-days) (only age is collected on WhatsApp today). Bangla guidance is served from `STOCK_BANGLA` in `lib/tts.ts` — pre-written draft scripts, one per `(class, severity)` tuple. No model writes new prose at request time, so every word can be reviewed by a clinician in advance; that review is still pending. The WHO IMCI tachypnea criterion (≥50 bpm 2–12mo, ≥40 bpm 12–60mo) is a hard escalation override that fires on respiratory-class classifications above a 0.3 confidence floor. **Known limitation:** it does not fire when the cough is classed as normal, which must be fixed before clinical use.
+1. **Rules-gated, multi-modal severity + no runtime LLM.** `decideSeverityMultiModal()` in `lib/claude.ts` is a deterministic function over three inputs: (a) audio class + confidence from the Wav2Vec2 classifier, (b) `breathsPerMin` from the envelope-peak respiratory-rate counter (`lib/respiratory-rate.ts`), and (c) `ChildProfile` (age, sex, fever, symptom-days) (only age is collected on WhatsApp today). Bangla guidance is served from `STOCK_BANGLA` in `lib/tts.ts` — pre-written draft scripts, one per `(class, severity)` tuple. No model writes new prose at request time, so every word can be reviewed by a clinician in advance; that review is still pending. The WHO IMCI tachypnea criterion (≥50 bpm 2–12mo, ≥40 bpm 12–60mo) is a hard escalation override that fires for every cough class: `critical` when the audio also suggests pneumonia, bronchiolitis or croup (confidence ≥ 0.3), otherwise `high`. **Known limitation:** the counter can mistake repeated coughs for breaths, so false alarms are expected until it is validated.
 
 2. **Decision-support framing.** All caregiver-facing language says "the cough shows signs of X, see a doctor" — never "your child has X."
 

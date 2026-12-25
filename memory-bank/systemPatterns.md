@@ -27,11 +27,11 @@ Every other LLM use must be challenged. See `babypulmo/ARCHITECTURE.md` §3 for 
 In `lib/claude.ts::decideSeverityMultiModal`:
 
 1. **CXR pneumonia ≥ 0.6 OR consolidation ≥ 0.6** → CRITICAL (highest precedence; CheXNet Rajpurkar 2017 default).
-2. **WHO IMCI tachypnea override** — ≥60 bpm 0–2mo, ≥50 bpm 2–12mo, ≥40 bpm 12–60mo → CRITICAL on respiratory-class predictions (confidence ≥ 0.3 floor).
+2. **WHO IMCI tachypnea override** — ≥60 bpm 0–2mo, ≥50 bpm 2–12mo, ≥40 bpm 12–60mo → always escalates: CRITICAL on respiratory-class predictions (confidence ≥ 0.3), HIGH for every other class.
 3. **Audio classifier** (class + confidence) → severity table.
 4. **Fail-closed default** — any missing/ambiguous signal escalates one severity tier.
 
-Bangla audio response always comes from the clinician-vetted `STOCK_BANGLA` in `lib/tts.ts`. CXR/tachypnea overrides only change *severity routing*, never the script that plays.
+Bangla audio response always comes from the clinician-vetted `STOCK_BANGLA` in `lib/tts.ts`. When fast breathing alone triggers the escalation, `FAST_BREATHING_BANGLA` plays (`getGuidanceBangla`).
 
 ## Other invariants
 

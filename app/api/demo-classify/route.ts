@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { classifyCough, simulateClassification } from "@/lib/classifier";
 import { decideSeverityMultiModal } from "@/lib/claude";
-import { GENERIC_BANGLA, getStockBangla, synthesizeBanglaCached } from "@/lib/tts";
+import { getGuidanceBangla, synthesizeBanglaCached } from "@/lib/tts";
 import { retrieveImci } from "@/lib/rag";
 import { findNearestChw } from "@/lib/escalation";
 import { audit } from "@/lib/audit";
@@ -105,8 +105,8 @@ export async function POST(req: NextRequest) {
       console.warn("[demo-classify] rag skipped:", (e as Error).message);
     }
 
-    // 5. Real clinician-vetted (draft) Bangla guidance + optional TTS audio.
-    const banglaText = getStockBangla(classification.class, decision.severity) ?? GENERIC_BANGLA;
+    // 5. Pre-written (draft) Bangla guidance + optional TTS audio.
+    const banglaText = getGuidanceBangla(classification.class, decision);
     let ttsUrl: string | null = null;
     try {
       ttsUrl = (await synthesizeBanglaCached(banglaText)).url || null;

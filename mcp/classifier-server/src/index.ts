@@ -204,14 +204,11 @@ function scoreSeverity(args: Record<string, unknown>) {
       reason: "cxr_override"
     };
   }
-  if (
-    breathsPerMin !== null &&
-    breathsPerMin >= tachypneaThreshold &&
-    respiratoryClasses.includes(coughClass) &&
-    confidence >= 0.3
-  ) {
+  // Keep in step with lib/claude.ts: fast breathing escalates for every class.
+  if (breathsPerMin !== null && breathsPerMin >= tachypneaThreshold) {
+    const audioAgrees = respiratoryClasses.includes(coughClass) && confidence >= 0.3;
     return {
-      severity: "critical",
+      severity: audioAgrees ? "critical" : "high",
       recommended_action: "see_chw_now",
       must_escalate: true,
       reason: "tachypnea_override"

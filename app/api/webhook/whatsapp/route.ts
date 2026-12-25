@@ -4,9 +4,8 @@ import { classifyCough } from "@/lib/classifier";
 import { retrieveImci } from "@/lib/rag";
 import { decideSeverityMultiModal } from "@/lib/claude";
 import {
-  GENERIC_BANGLA,
   SCREENING_UNAVAILABLE_BANGLA,
-  getStockBangla,
+  getGuidanceBangla,
   synthesizeBanglaCached
 } from "@/lib/tts";
 import { findNearestChw } from "@/lib/escalation";
@@ -258,8 +257,7 @@ export async function POST(req: NextRequest) {
       breathsPerMin: classification.breathsPerMin ?? null,
       cxr: cxrSignal
     });
-    const banglaText =
-      getStockBangla(classification.class, decision.severity) ?? GENERIC_BANGLA;
+    const banglaText = getGuidanceBangla(classification.class, decision);
 
     // 6. Bangla TTS — content-hash cached. Stock scripts pre-warmed via
     // `warmStockCache()` so almost every call hits the cache and skips GCP TTS.
@@ -283,7 +281,7 @@ export async function POST(req: NextRequest) {
     });
 
     // 7. Reply to caregiver: text card + Bangla audio (free service-window msg)
-    const cardBody = formatTextCard(classification, decision.severity);
+    const cardBody = formatTextCard(classification, decision);
     await sendText(from, cardBody + "\n\n" + banglaText);
     if (ttsUrl) {
       await sendAudio(from, ttsUrl);
@@ -304,6 +302,9 @@ export async function POST(req: NextRequest) {
         const chwMsg =
           `🚨 Baby Pulmo ALERT (${decision.severity.toUpperCase()})\n` +
           `Class: ${classification.class} · ${(classification.confidence * 100).toFixed(0)}% conf\n` +
+          (classification.breathsPerMin != null
+            ? `Breathing: ${classification.breathsPerMin}/min${decision.reason === "tachypnea_override" ? " (FAST for age)" : ""}\n`
+            : "") +
           `Caregiver: ${from}\n` +
           `Recommended action: ${decision.recommendedAction}\n` +
           `Distance: ${chw.distanceKm} km`;
@@ -407,9 +408,13 @@ function stripWaPrefix(n: string): string {
 }
 
 function formatTextCard(
-  c: { class: string; confidence: number },
-  severity: string
+  c: { class: string; confidence: number; breathsPerMin?: number | null },
+  decision: { severity: string; reason: string }
 ): string {
-  const sev = severity.toUpperCase();
+  const sev = decision.severity.toUpperCase();
+  // Lead with the finding that decided it: "HIGH: normal" would mislead.
+  if (decision.reason === "tachypnea_override") {
+    return `📋 Baby Pulmo\n${sev}: fast breathing (${c.breathsPerMin}/min)`;
+  }
   return `📋 Baby Pulmo\n${sev}: ${c.class} (${(c.confidence * 100).toFixed(0)}% confidence)`;
 }

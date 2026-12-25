@@ -132,10 +132,10 @@ npx tsx -e "import { decideSeverityMultiModal } from './lib/claude'; console.log
 npx tsx -e "import { decideSeverityMultiModal } from './lib/claude'; console.log(decideSeverityMultiModal({ classification: { class: 'normal', confidence: 0.9, classProbs: {} as any, modelVersion: 't', inferenceMs: 0 }, profile: { ageMonths: 24, sex: 'M' }, breathsPerMin: null, cxr: { pneumoniaProb: 0.3, consolidationProb: 0.7, noFindingProb: 0.2, modelVersion: 't' } }))"
 ```
 
-**(d) Healthy child running fast is NOT escalated by RR** — class `normal`, RR 55 → falls through to rules table (fail-closed today, but reason must be `fail_closed_default`, *not* `tachypnea_override`):
+**(d) Fast breathing overrides a "normal" cough** — class `normal`, RR 55, age 9 months → must be `high` / `tachypnea_override`. Covered, with every other class, by the automated tests:
 
-```powershell
-npx tsx -e "import { decideSeverityMultiModal } from './lib/claude'; console.log(decideSeverityMultiModal({ classification: { class: 'normal', confidence: 0.9, classProbs: {} as any, modelVersion: 't', inferenceMs: 0 }, profile: { ageMonths: 9, sex: 'M' }, breathsPerMin: 55 }))"
+```bash
+npm test
 ```
 
 **Proves:** the zero-LLM, deterministic, fail-closed decision core works exactly as

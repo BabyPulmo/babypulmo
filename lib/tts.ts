@@ -39,8 +39,24 @@ export function getStockBangla(c: CoughClass, s: Severity): string | null {
 export const GENERIC_BANGLA =
   "এই মুহূর্তে নির্দিষ্ট নির্দেশনা পাওয়া যায়নি — নিকটস্থ স্বাস্থ্যকর্মীর সঙ্গে যোগাযোগ করুন।";
 
+// Played when fast breathing alone triggers the escalation. The per-class scripts
+// do not fit: "normal" says nothing is wrong. DRAFT, not clinician-reviewed.
+export const FAST_BREATHING_BANGLA =
+  "আপনার শিশু স্বাভাবিকের চেয়ে দ্রুত শ্বাস নিচ্ছে বলে মনে হচ্ছে। এটি নিউমোনিয়ার লক্ষণ হতে পারে। আজই শিশুকে নিকটস্থ স্বাস্থ্যকর্মীর কাছে নিয়ে যান। শিশু খেতে না পারলে, খিঁচুনি হলে, নিস্তেজ হয়ে পড়লে বা শ্বাস নেওয়ার সময় বুক দেবে গেলে এখনই হাসপাতালে নিন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।";
+
 export const SCREENING_UNAVAILABLE_BANGLA =
   "দুঃখিত, এই মুহূর্তে কাশি পরীক্ষার সেবাটি সাময়িকভাবে বন্ধ আছে। আপনার শিশুর দ্রুত শ্বাস, শ্বাসকষ্ট বা জ্বর থাকলে এখনই নিকটস্থ স্বাস্থ্যকর্মী বা হাসপাতালে যোগাযোগ করুন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।";
+
+// The one place that maps a severity decision to the script a caregiver gets.
+export function getGuidanceBangla(
+  c: CoughClass,
+  decision: { severity: Severity; reason: string }
+): string {
+  if (decision.reason === "tachypnea_override" && decision.severity === "high") {
+    return FAST_BREATHING_BANGLA;
+  }
+  return getStockBangla(c, decision.severity) ?? GENERIC_BANGLA;
+}
 
 export function hashKey(text: string): string {
   return createHash("sha256").update(text.trim()).digest("hex").slice(0, 32);
