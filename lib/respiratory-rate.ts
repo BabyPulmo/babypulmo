@@ -9,6 +9,9 @@
 // A coughing child who meets these criteria is escalated whatever the acoustic
 // classifier says (lib/claude.ts::decideSeverityMultiModal).
 //
+// computeRespiratoryRate is not used anywhere at the moment: it can count coughs as breaths,
+// so /demo asks a person to count (components/BreathCounter.tsx).
+//
 // Algorithm:
 //   1. Bandpass 100–800 Hz on the PCM signal (breathing energy band).
 //   2. Compute short-time RMS envelope (30 ms hop).

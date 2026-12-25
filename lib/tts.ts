@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { supabaseAdmin } from "./supabase";
+import type { ImciDecision } from "./imci-check";
 import type { CoughClass, Severity } from "./types";
 
 const GCP_TTS_API_KEY = process.env.GCP_TTS_API_KEY;
@@ -44,6 +45,16 @@ export const GENERIC_BANGLA =
 export const FAST_BREATHING_BANGLA =
   "আপনার শিশু স্বাভাবিকের চেয়ে দ্রুত শ্বাস নিচ্ছে বলে মনে হচ্ছে। এটি নিউমোনিয়ার লক্ষণ হতে পারে। আজই শিশুকে নিকটস্থ স্বাস্থ্যকর্মীর কাছে নিয়ে যান। শিশু খেতে না পারলে, খিঁচুনি হলে, নিস্তেজ হয়ে পড়লে বা শ্বাস নেওয়ার সময় বুক দেবে গেলে এখনই হাসপাতালে নিন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।";
 
+// Guidance for the WHO IMCI-based check (lib/imci-check.ts). DRAFTS, not clinician-reviewed.
+export const HOSPITAL_NOW_BANGLA =
+  "আপনার শিশুর মধ্যে বিপদের লক্ষণ রয়েছে। দেরি না করে এখনই শিশুকে নিকটস্থ হাসপাতালে নিয়ে যান। শিশু খেতে পারলে পথে বুকের দুধ খাওয়ানো চালিয়ে যান এবং শিশুকে উষ্ণ রাখুন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।";
+
+export const HEALTH_WORKER_TODAY_BANGLA =
+  "আজই শিশুকে নিকটস্থ স্বাস্থ্যকর্মীর কাছে নিয়ে গিয়ে পরীক্ষা করান। শিশু খেতে না পারলে, খিঁচুনি হলে, নিস্তেজ হয়ে পড়লে বা শ্বাস নেওয়ার সময় বুক দেবে গেলে এখনই হাসপাতালে নিন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।";
+
+export const HOME_CARE_BANGLA =
+  "আপনার উত্তর অনুযায়ী এখন কোনো বিপদের লক্ষণ বা দ্রুত শ্বাস পাওয়া যায়নি। শিশুকে ঘরে বিশ্রামে রাখুন এবং বারবার বুকের দুধ বা তরল খাবার দিন। শ্বাস দ্রুত হলে, শ্বাস নিতে কষ্ট হলে, জ্বর এলে বা শিশু খেতে না পারলে দ্রুত স্বাস্থ্যকর্মীর কাছে যান। কাশি ১৪ দিনের বেশি থাকলেও স্বাস্থ্যকর্মী দেখান।";
+
 export const SCREENING_UNAVAILABLE_BANGLA =
   "দুঃখিত, এই মুহূর্তে কাশি পরীক্ষার সেবাটি সাময়িকভাবে বন্ধ আছে। আপনার শিশুর দ্রুত শ্বাস, শ্বাসকষ্ট বা জ্বর থাকলে এখনই নিকটস্থ স্বাস্থ্যকর্মী বা হাসপাতালে যোগাযোগ করুন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।";
 
@@ -56,6 +67,12 @@ export function getGuidanceBangla(
     return FAST_BREATHING_BANGLA;
   }
   return getStockBangla(c, decision.severity) ?? GENERIC_BANGLA;
+}
+
+export function getImciGuidanceBangla({ level, reason }: ImciDecision): string {
+  if (level === "hospital_now") return HOSPITAL_NOW_BANGLA;
+  if (level === "home_care") return HOME_CARE_BANGLA;
+  return reason === "fast_breathing" ? FAST_BREATHING_BANGLA : HEALTH_WORKER_TODAY_BANGLA;
 }
 
 export function hashKey(text: string): string {

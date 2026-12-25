@@ -1,35 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { computeRespiratoryRate } from "@/lib/respiratory-rate";
-import type { ChildProfile } from "@/lib/types";
-
-export interface DemoResult {
-  simulated: boolean;
-  class: string;
-  confidence: number;
-  classProbs: Record<string, number>;
-  modelVersion: string;
-  breathsPerMin: number | null;
-  rrConfidence: "high" | "medium" | "low" | null;
-  severity: "critical" | "high" | "moderate" | "low";
-  reason: string;
-  mustEscalate: boolean;
-  recommendedAction: string;
-  banglaText: string;
-  audioUrl: string | null;
-  imciTitles: string[];
-  escalatedTo: string | null;
-}
+import { detectCough, loadCoughModel, type CoughCheck } from "@/lib/cough-detector";
 
 type Status = "idle" | "recording" | "analyzing" | "error";
 
 export function CoughRecorder({
-  profile,
   onResult
 }: {
-  profile: ChildProfile;
-  onResult: (r: DemoResult) => void;
+  onResult: (r: CoughCheck | null) => void;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [elapsed, setElapsed] = useState(0);
@@ -78,6 +57,9 @@ export function CoughRecorder({
 
   async function start() {
     setError(null);
+    onResult(null);
+    // Fetch the model while the user records, so the check is quick afterwards.
+    loadCoughModel().catch(() => {});
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -129,46 +111,11 @@ export function CoughRecorder({
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (timerRef.current) clearInterval(timerRef.current);
     try {
-      const blob = new Blob(chunksRef.current, { type: mimeType });
-
-      // Decode to PCM and measure real respiratory rate in the browser.
-      let breathsPerMin: number | null = null;
-      let rrConfidence: "high" | "medium" | "low" | null = null;
-      try {
-        const arrayBuf = await blob.arrayBuffer();
-        const AC: typeof AudioContext =
-          window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const decodeCtx = new AC();
-        const audioBuf = await decodeCtx.decodeAudioData(arrayBuf.slice(0));
-        const samples = audioBuf.getChannelData(0);
-        const rr = computeRespiratoryRate(samples as Float32Array, audioBuf.sampleRate);
-        if (rr) {
-          breathsPerMin = rr.breathsPerMin;
-          rrConfidence = rr.confidence;
-        }
-        await decodeCtx.close();
-      } catch (e) {
-        console.warn("[recorder] RR decode failed:", (e as Error).message);
-      }
-
-      const audioBase64 = await blobToBase64(blob);
-
-      const res = await fetch("/api/demo-classify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          audioBase64,
-          audioMimeType: mimeType,
-          breathsPerMin,
-          rrConfidence,
-          profile
-        })
-      });
-      if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
-      onResult((await res.json()) as DemoResult);
+      onResult(await detectCough(new Blob(chunksRef.current, { type: mimeType })));
       setStatus("idle");
     } catch (e) {
-      setError(`Analysis failed: ${(e as Error).message}`);
+      console.warn("[recorder] cough check failed:", e);
+      setError("The cough check did not work on this device. You can still do steps 2 and 3.");
       setStatus("error");
     } finally {
       cleanup();
@@ -190,7 +137,7 @@ export function CoughRecorder({
         <div className="flex h-[calc(100%-3rem)] flex-col items-center justify-between p-6">
           <div className="flex flex-col items-center pt-10 text-center">
             <p className="text-xs text-slate-500">
-              {recording ? "Recording…" : analyzing ? "Analyzing…" : "Tap to record cough"}
+              {recording ? "Recording…" : analyzing ? "Checking…" : "Tap to record cough"}
             </p>
             <p className="mt-1 text-4xl font-bold text-pulmo-deep">{mmss}</p>
           </div>
@@ -228,9 +175,9 @@ export function CoughRecorder({
               {error
                 ? error
                 : recording
-                  ? "Hold near the child; tap stop after ~15–30s."
+                  ? "Hold near the child. Tap stop after a few coughs."
                   : analyzing
-                    ? "Measuring breathing rate & deciding…"
+                    ? "Listening for a cough…"
                     : "Record the child's cough in a quiet place."}
             </p>
           </div>
@@ -238,16 +185,4 @@ export function CoughRecorder({
       </div>
     </div>
   );
-}
-
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const s = String(reader.result);
-      resolve(s.slice(s.indexOf(",") + 1));
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
 }

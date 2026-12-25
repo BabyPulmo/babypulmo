@@ -53,14 +53,14 @@ export default function Home() {
             <h2 className="text-lg font-semibold text-pulmo-deep">Where the prototype stands</h2>
             <h3 className="mt-6 text-sm font-semibold text-pulmo-green">Working now</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-              <li>Breathing rate measured from a recording in your browser</li>
-              <li>Severity decided by fixed rules</li>
+              <li>AI that checks a recording contains a cough, in your browser</li>
+              <li>Urgency decided by fixed rules based on WHO guidance</li>
               <li>Draft Bangla guidance as text</li>
               <li>Demo alerts on the health worker dashboard</li>
             </ul>
             <h3 className="mt-6 text-sm font-semibold text-pulmo-deep">Not ready yet</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-              <li>Cough model: the demo shows a simulated illness</li>
+              <li>A model that recognises illness from a cough</li>
               <li>WhatsApp screening</li>
               <li>Bangla audio</li>
               <li>Clinician review of the guidance</li>
