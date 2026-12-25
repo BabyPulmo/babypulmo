@@ -3,9 +3,12 @@ import { supabaseAdmin } from "@/lib/supabase";
 
 // Returns the signed URL of the latest Parquet audit_log partition for the
 // DuckDB-WASM analytics cell. The manifest.json is written by
-// scripts/export-audit-parquet.ts at every nightly export.
+// scripts/export-audit-parquet.ts on every export.
 
 export const runtime = "nodejs";
+// Without this Next prerenders the GET at build time and serves that answer
+// (a 404 before the first export) until the next deploy.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const bucket = process.env.AUDIT_PARQUET_BUCKET || "lakehouse";

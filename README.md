@@ -1,30 +1,51 @@
 # Baby Pulmo — AI Pediatric Cough Diagnostic
 
-> Bangla voice-first WhatsApp AI that classifies pediatric respiratory disease from a 30-second cough recording.
+> A prototype for screening children's coughs over WhatsApp, in Bangla, using a 30-second recording.
 
-**Production:** https://babypulmo.com  •  **Org:** https://github.com/BabyPulmo  •  **Track:** HealthTech (AI for pediatric respiratory screening).
+**Website:** https://babypulmo.com  •  **Source:** https://github.com/BabyPulmo
+
+## Current status
+
+Last checked 25 December 2026. Baby Pulmo is a working prototype. It is **not yet available to caregivers** and has not been clinically validated.
+
+| Part | Status | Detail |
+|---|---|---|
+| Website and web demo | Working | `/demo` measures breathing rate from a real recording and runs the real decision rules |
+| Cough classifier | Not deployed | The illness shown in the demo is randomly simulated and labelled as such (`lib/classifier.ts`) |
+| WhatsApp screening | Built, not connected | Needs WhatsApp credentials and a screening model (`app/api/webhook/whatsapp/route.ts`) |
+| Bangla guidance | Draft | Text works; the scripts still need clinician review and audio is not enabled (`clinical/README.md`) |
+| Health worker dashboard | Demo data | Shows live demo alerts; the map and login are not built (`app/chw/page.tsx`) |
+| Health worker investigation agent | Prototype | Answers from one sample case, not real records (`agents/chw-investigate/graph.ts`) |
+| Audit analytics | Not running | The export exists but is not scheduled (`scripts/export-audit-parquet.ts`) |
+| Chest X-ray, voice onboarding, federated learning, offline mobile | Scaffolds | Code only; nothing is deployed |
 
 ## What this is
 
-An AI-native system that listens to a child's cough through any Android phone (WhatsApp voice note), runs a multi-modal severity decision in ~10 seconds, returns Bangla audio guidance, and auto-escalates severe cases to the nearest community health worker (CHW) — with an immutable audit trail.
+Baby Pulmo is designed to let a caregiver send a child's cough as a WhatsApp voice note, receive Bangla guidance in about 10 seconds, and have severe cases passed to the nearest community health worker (CHW), with each decision logged.
 
-The classifier is a Wav2Vec2-XLSR-53 fine-tuned on the fused **Coswara + COUGHVID + ICBHI pediatric subset** (age ≤ 5 yr filter) outputting **6 classes** (`healthy / common_cold / bronchiolitis / pneumonia / asthma / croup`). The classification feeds a **deterministic multi-modal severity decision** in `lib/claude.ts::decideSeverityMultiModal` over three runtime signals: (1) audio class + confidence, (2) auto-measured respiratory rate from `lib/respiratory-rate.ts`, (3) caregiver-reported `ChildProfile`, plus (4) optional chest X-ray finding from `lib/cxr-vision.ts`. Knowledge retrieval uses **Contextual RAG + Hybrid Search** (`lib/rag.ts`) over the WHO IMCI + Bangladesh DGHS corpus with a Cohere multilingual reranker. Bangla guidance is served from a clinician-vetted stock-script library via GCP Bangla TTS — **never generated at runtime**.
+The planned classifier is a Wav2Vec2-XLSR-53 model with **6 classes** (`healthy / common_cold / bronchiolitis / pneumonia / asthma / croup`). The training script (`colab/train_wav2vec2.py`) uses public Coswara, COUGHVID and ICBHI recordings, but these do not contain enough clinician-labelled illness data for children under 5. Reliable training needs new, clinician-labelled recordings.
+
+Severity is decided by **fixed rules, not by an AI model** (`lib/claude.ts::decideSeverityMultiModal`). The rules take the cough class and confidence, the respiratory rate, the child's age and, optionally, a chest X-ray finding. Reference text comes from a 10-passage sample of WHO IMCI guidance (`supabase/seed_imci.sql`, `lib/rag.ts`). Bangla guidance comes from pre-written scripts and is **never generated at runtime**.
+
+**Known limitation:** fast breathing does not yet raise the severity when the cough is classed as normal. This must be fixed before any clinical use.
 
 ## §3 Carve-out — where LLMs ARE allowed (and why caregivers still never see one)
 
-The caregiver-facing runtime path is, and always will be, deterministic + clinician-vetted stock-script. **Zero LLM tokens in the caregiver-facing runtime path.** This is the BMRC ethics review story and the entire pitch.
+The caregiver-facing runtime path is, and always will be, deterministic, using pre-written scripts. **Zero LLM tokens in the caregiver-facing runtime path.** The scripts must be reviewed by a clinician before real use.
 
 LLMs are explicitly OK in four other places, each with a documented carve-out in `ARCHITECTURE.md` §3: build-time tooling (Claude Code), one-shot ingest (Contextual RAG prefix generation, Whisper Bangla onboarding ASR, OpenAI embeddings), CHW-side investigation tooling (`agents/chw-investigate/` + `chw-mobile/` Ollama+Qwen2.5), and partner-system MCP exposure (`mcp/classifier-server/`, `mcp/imci-rag-server/`, `mcp/chw-routing-server/`). Each carve-out has its own README. None reaches the caregiver runtime.
 
-## Architecture
+## Architecture overview
+
+This is the target design; see [Current status](#current-status) for what is live.
 
 ```mermaid
 flowchart LR
-    M[Caregiver phone<br/>WhatsApp voice note] -->|webhook| W[Vercel<br/>Next.js 14<br/>App Router]
+    M[Caregiver phone<br/>WhatsApp voice note] -->|webhook| W[Web server<br/>Next.js 14<br/>App Router]
     W -->|HMAC verify| V[Meta WhatsApp<br/>Cloud API]
-    W -->|audio upload| S[(Supabase Storage<br/>Singapore region)]
+    W -->|audio upload| S[(Supabase Storage<br/>private bucket)]
     W -->|POST audio| C[Modal CPU<br/>Wav2Vec2 int8 ONNX<br/>~5s inference]
-    C -->|class, confidence,<br/>Grad-CAM heatmap| W
+    C -->|class, confidence,<br/>spectrogram| W
     W -->|embedding query| R[(Supabase pgvector<br/>WHO IMCI corpus)]
     R -->|top-k chunks| W
     W -->|deterministic lookup| D{Severity Rules<br/>NO LLM at runtime}
@@ -34,7 +55,7 @@ flowchart LR
     V -->|reply| M
     D -->|if escalate| E[PostGIS<br/>nearest_chw<br/>Haversine]
     E -->|alert| CHW[/CHW Dashboard<br/>+ WhatsApp ping/]
-    W -->|every step| A[(Immutable<br/>audit_log)]
+    W -->|every step| A[(Append-only<br/>audit_log)]
 
     classDef red fill:#fee,stroke:#c00,color:#000
     classDef green fill:#efe,stroke:#080,color:#000
@@ -48,14 +69,14 @@ flowchart LR
 
 | Layer | Technology | Notes |
 |---|---|---|
-| User Interaction | Meta WhatsApp Cloud API (direct) | No Twilio middleman; 1000 conversations/mo free |
-| Audio Preprocessing | librosa + 50–2500 Hz bandpass on Modal CPU | Noise removal, quality gate, envelope-peak respiratory-rate counter |
-| AI Intelligence | Wav2Vec2-XLSR-53 → int8 ONNX (6 classes) | Fused Coswara + COUGHVID + ICBHI pediatric (≤5y) + SpecAugment; optional CXR via TorchXrayVision DenseNet121 |
-| Knowledge Retrieval | Supabase pgvector + tsvector + Cohere rerank | Contextual + Hybrid RAG over WHO IMCI + Bangladesh DGHS |
-| Decision Layer | Deterministic multi-modal severity table | **No LLM at runtime.** CXR override → tachypnea override → audio-class → fail-closed. Stock Bangla scripts. |
-| Agent Orchestration | PostGIS Haversine | CHW routing with audio + GPS |
-| Data Infrastructure | Supabase Postgres + immutable audit_log + Parquet lakehouse | BD residency: Singapore region. Nightly Parquet export → DuckDB-WASM /docs analytics. |
-| Deployment | Vercel + Supabase + Modal CPU + GCP TTS + 3 MCP servers | Sub-$0.003 per interaction. MCP exposure for partner clinical assistants. |
+| User Interaction | Meta WhatsApp Cloud API (direct) | Built; not connected |
+| Audio Preprocessing | Browser respiratory-rate counter; server-side processing planned | Breathing rate is measured in the web demo today |
+| AI Intelligence | Wav2Vec2-XLSR-53 → int8 ONNX (6 classes) | Planned; not deployed. Optional chest X-ray model is a scaffold |
+| Knowledge Retrieval | Supabase Postgres, 10 sample WHO IMCI passages | Keyword lookup today; vector and hybrid search need the full corpus |
+| Decision Layer | Deterministic multi-modal severity table | **No LLM at runtime.** CXR override → tachypnea override → audio-class → fail-closed. Draft stock Bangla scripts. |
+| Agent Orchestration | PostGIS Haversine | Nearest-CHW lookup; uses a default Bogura location until caregiver location is collected |
+| Data Infrastructure | Supabase Postgres + append-only audit_log + Parquet export | Hosted in the EU (Ireland). Export is not scheduled yet. |
+| Deployment | Docker on a VPS + Supabase; Modal CPU + GCP TTS planned | Estimated ~$0.003 per interaction. 3 MCP servers built for partner systems. |
 
 ## Quick start
 
@@ -66,7 +87,7 @@ cp .env.example .env.local            # fill in keys; see "Clinical content" bel
 ```
 
 ### Database
-Open Supabase SQL editor → paste `supabase/schema.sql` → run. Then `supabase/seed_imci.sql` (small seed) or `supabase/seed_imci_full.sql` (full WHO IMCI, generated in Phase 2).
+Open Supabase SQL editor → paste `supabase/schema.sql` → run. Then `supabase/seed_imci.sql` (small seed). The full WHO IMCI corpus is not ingested yet.
 
 ### Classifier (Phase 2 — train + deploy)
 ```bash
@@ -79,7 +100,7 @@ modal deploy colab/deploy_modal.py
 ```
 
 ### Clinical content (private)
-The 7 Bangla guidance scripts and the deterministic severity table are **not in this public repo**. They live in `BabyPulmo/clinical-content` (private). Load into env vars:
+Draft Bangla scripts and severity rules are in `clinical/` for demos only; they are not clinician-reviewed. Reviewed content belongs in the private `BabyPulmo/clinical-content` repo. Load into env vars:
 
 ```bash
 git clone git@github.com:BabyPulmo/clinical-content.git /tmp/cc
@@ -87,13 +108,12 @@ export STOCK_BANGLA_JSON=$(jq -c . /tmp/cc/stock-bangla.json)
 export SEVERITY_RULES_JSON=$(jq -c . /tmp/cc/severity-rules.json)
 ```
 
-Then add both to Vercel env vars.
+Then add both to GitHub Secrets (see `deploy/DEPLOY-VPS.md`).
 
 ### Run
 ```bash
 npm run dev        # local on :3000
-# or
-vercel deploy      # production
+# production: merging to main deploys to the VPS (.github/workflows/deploy.yml)
 ```
 
 ## What's in this repo
@@ -125,7 +145,7 @@ babypulmo/
 │   ├── tts.ts                                 # GCP Bangla TTS + content-hash cache + stock library
 │   ├── whatsapp.ts                            # Meta WhatsApp Cloud API + HMAC verify
 │   ├── escalation.ts                          # PostGIS nearest-CHW routing
-│   ├── audit.ts                               # Immutable audit log writer
+│   ├── audit.ts                               # Append-only audit log writer
 │   └── types.ts                               # ChildProfile, MultiModalInput, CxrSignal, etc.
 ├── mcp/                                       # Phase 2 — 3 MCP servers BUILT (stdio, TypeScript)
 │   ├── classifier-server/                     #   classify_cough, score_severity, find_nearest_chw
@@ -146,7 +166,7 @@ babypulmo/
 │   └── README.md
 ├── scripts/
 │   ├── build-contextual-chunks.ts             # Phase 1A — Claude-prefixed Contextual RAG ingest
-│   ├── export-audit-parquet.ts                # Phase 1D — Nightly Lakehouse Parquet exporter
+│   ├── export-audit-parquet.ts                # Phase 1D — Lakehouse Parquet exporter (run manually)
 │   └── dp-export.ts                           # Phase 3D — OpenDP Laplace-noised aggregate exporter
 ├── colab/
 │   ├── train_wav2vec2.py                      # Fused pediatric Wav2Vec2 fine-tune + SpecAugment
@@ -176,40 +196,32 @@ babypulmo/
 
 For the full carve-out rationale (where LLMs ARE allowed in the project and where they NEVER reach), see [`ARCHITECTURE.md` §3](./ARCHITECTURE.md#3-architectural-carve-out--where-llms-are-allowed-and-why-caregivers-still-never-see-one).
 
-## Demo flow (the 1-minute story)
+## Intended flow
 
-1. Caregiver sends a 30-second cough voice note to the Baby Pulmo WhatsApp number. *(Optional: also attach a smartphone-photo of the child's chest X-ray taken on a backlit panel at a rural clinic.)*
-2. Meta delivers webhook to Vercel; HMAC signature verified.
-3. Webhook downloads audio (and CXR image, if present) via Meta Graph API → Supabase Storage.
-4. int8 ONNX classifier on Modal CPU returns `{class, confidence, breathsPerMin, heatmap}` (~5s, 6 classes + auto-measured respiratory rate from envelope-peak detection).
-5. *(If CXR uploaded)* TorchXrayVision DenseNet121 endpoint returns `{pneumoniaProb, consolidationProb, noFindingProb}`.
-6. Contextual + Hybrid RAG retrieves matching WHO IMCI + Bangladesh DGHS protocol chunks (~500ms; logged).
-7. **Deterministic multi-modal severity decision** in `lib/claude.ts::decideSeverityMultiModal` over `{audio, RR, ChildProfile, optional CXR}`. Override precedence: CXR → tachypnea → audio_class → fail-closed default. **No LLM call.**
-8. Matching stock Bangla script chosen — clinician-vetted, served from content-hash cache (cost: $0 on hit).
-9. Webhook returns text card + Bangla audio to caregiver.
-10. If severity ≥ high → PostGIS routes nearest CHW → alert with audio + GPS to `/chw` dashboard + WhatsApp.
-11. Full audit row written (every signal: class, confidence, breathsPerMin, CXR probs, profile, decisionReason). End-to-end ≤ 10 seconds.
+This is how screening will work once the missing parts are connected.
+
+1. A caregiver sends a 30-second cough voice note on WhatsApp.
+2. The webhook verifies Meta's signature and stores the audio in a private bucket.
+3. The classifier returns a cough class and confidence. If it is unavailable, the caregiver is told so and directed to a health worker; no simulated result is sent.
+4. Fixed rules in `lib/claude.ts` decide the severity. **No LLM call.**
+5. The caregiver receives text and Bangla audio from a pre-written script.
+6. If the rules call for it, the nearest CHW is alerted on WhatsApp and the dashboard.
+7. The inputs and the decision are written to the audit log.
 
 ## Critical design decisions
 
-**Rules-gated severity, no runtime LLM.** Red-flag escalation is a deterministic table over the classifier output. Every Bangla string a caregiver hears was reviewed by a clinician. Judges call this "responsible AI at the architecture level."
+**Rules-gated severity, no runtime LLM.** Escalation is a fixed table over the classifier output, so the same inputs always give the same decision.
 
-**Decision-support framing, not diagnostic device.** "This cough shows signs of pneumonia — see a doctor now." Same legal posture as ResApp Health (acquired by Pfizer AUD $179M, Aug 2022).
+**Decision support, not a diagnostic device.** Guidance describes signs and tells the caregiver when to seek care.
 
-**Human-in-loop on every escalation.** Severe classifications always route to a real CHW with the audio attached. No automated treatment.
+**Human in the loop.** Severe results are routed to a real CHW. There is no automated treatment.
 
-**Explainability.** Each classification returns a Grad-CAM spectrogram heatmap showing which acoustic features drove the result.
+**Clinical review before use.** Guidance scripts and severity rules are drafts until a clinician approves them.
 
-**Trade-secret content isolation.** Clinical scripts and severity tables live in a private repo and are loaded via env vars — the public repo cannot leak clinically-curated content.
+## Accuracy
 
-## Performance & accuracy posture
-
-Honest numbers (`../submissions/accuracy.md`):
-
-- **Lab (Coswara/COUGHVID test split, pediatric pneumonia sensitivity):** 70–78%
-- **Field (rural BD, real phones, real noise):** **expect 58–68% degradation**
-- **Why 65% is enough:** it's a triage filter (route to CHW), not a diagnostic device. False positives go to CHW review; false negatives have a 24-hour observation window with "re-send if worse" guidance.
+**No accuracy has been measured, because no trained model has been released.** Planning estimates for pneumonia sensitivity are 70–78% on lab recordings and 58–68% in the field. They are targets to test, not results.
 
 ## License
 
-Code: MIT (this repo). Trained model weights: see `colab/MODEL_LICENSE`. Public datasets used under their respective licenses (Coswara CC BY 4.0, COUGHVID CC BY 4.0). WHO IMCI is public. Clinical content (private repo) is proprietary.
+Code: MIT (this repo). No model weights are published. Public datasets used under their respective licenses (Coswara CC BY 4.0, COUGHVID CC BY 4.0). WHO IMCI is public. Clinical content (private repo) is proprietary.

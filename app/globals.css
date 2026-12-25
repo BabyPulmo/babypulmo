@@ -7,3 +7,21 @@
 body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
 
 .bn { font-family: var(--font-bengali), "Noto Sans Bengali", sans-serif; }
+
+/* Rendered markdown on /docs */
+.docs-prose { line-height: 1.65; }
+.docs-prose h3 { font-size: 1.125rem; font-weight: 600; margin: 2rem 0 0.5rem; scroll-margin-top: 5rem; }
+.docs-prose h4 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.5rem; scroll-margin-top: 5rem; }
+.docs-prose p, .docs-prose ul, .docs-prose ol, .docs-prose pre, .docs-prose blockquote, .docs-table { margin: 0.75rem 0; }
+.docs-prose ul { list-style: disc; padding-left: 1.5rem; }
+.docs-prose ol { list-style: decimal; padding-left: 1.5rem; }
+.docs-prose li { margin: 0.25rem 0; }
+.docs-prose a { color: #1559B0; text-decoration: underline; }
+.docs-prose code { font-size: 0.85em; overflow-wrap: anywhere; }
+.docs-prose pre { overflow-x: auto; background: #fff; border: 1px solid #e4e4e7; border-radius: 0.5rem; padding: 1rem; }
+.docs-prose pre code { overflow-wrap: normal; }
+.docs-prose blockquote { border-left: 3px solid #1A6AD4; background: #fff; padding: 0.5rem 1rem; }
+.docs-table { overflow-x: auto; background: #fff; border: 1px solid #e4e4e7; border-radius: 0.5rem; }
+.docs-table table { width: 100%; min-width: 36rem; }
+.docs-table th, .docs-table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.docs-table tr + tr td, .docs-table tbody td { border-top: 1px solid #e4e4e7; }
