@@ -7,6 +7,7 @@ const QUICK = [
 	{ label: 'Technology', href: '/technology' },
 	{ label: 'Impact', href: '/impact' },
 	{ label: 'Investment', href: '/investment' },
+	{ label: 'Future plan', href: '/future' },
 ];
 
 const RESOURCES = [

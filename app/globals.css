@@ -32,4 +32,7 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
 .deck:fullscreen .deck-slide { min-height: 100vh; scroll-margin-top: 0; }
 .deck-bar { transform-box: fill-box; transform-origin: center; animation: deck-bar 600ms ease-out backwards; }
 @keyframes deck-bar { from { transform: scaleY(0.05); } }
-@media (prefers-reduced-motion: reduce) { .deck-bar { animation: none; } }
+/* Sound leaving the chest probe on /future */
+.probe-wave { transform-box: fill-box; transform-origin: center; animation: probe-wave 2.8s ease-out infinite; }
+@keyframes probe-wave { from { transform: scale(0.72); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .deck-bar, .probe-wave { animation: none; } }
