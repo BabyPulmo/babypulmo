@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const SITE = "https://babypulmo.com";
-const PAGES = ["", "/how-it-works", "/technology", "/impact", "/investment", "/demo", "/docs"];
+const PAGES = ["", "/how-it-works", "/technology", "/impact", "/investment", "/future", "/demo", "/docs"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PAGES.map((p) => ({

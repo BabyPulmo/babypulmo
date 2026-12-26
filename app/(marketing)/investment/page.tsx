@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Deck } from "./Deck";
+import { BUTTON, HEADING, Slide } from "./Slide";
 
 const TITLE = "Invest in Baby Pulmo";
 const DESCRIPTION =
@@ -74,9 +75,6 @@ const ASK = [
   { title: "Clinical partners", body: "Paediatricians to review the guidance and label recordings." },
   { title: "Field partners", body: "Hospitals and NGOs with community health workers." }
 ];
-
-const HEADING = "text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl xl:text-5xl";
-const BUTTON = "inline-flex items-center rounded-lg px-6 py-3.5 text-base font-semibold shadow-sm transition";
 
 export default function InvestmentPage() {
   return (
@@ -289,18 +287,13 @@ export default function InvestmentPage() {
           <NewTab href="/docs#current-status" className={`${BUTTON} border border-white/50 text-white hover:bg-white/10`}>
             See the full status
           </NewTab>
+          <NewTab href="/future" className={`${BUTTON} border border-white/50 text-white hover:bg-white/10`}>
+            See the future plan
+          </NewTab>
         </div>
         <p className="mt-12 text-2xl font-semibold xl:text-3xl">So no cough goes unheard.</p>
       </Slide>
     </Deck>
-  );
-}
-
-function Slide({ className, children }: { className: string; children: React.ReactNode }) {
-  return (
-    <section data-slide className={`deck-slide flex items-center ${className}`}>
-      <div className="mx-auto w-full max-w-7xl px-6 py-16 md:py-12">{children}</div>
-    </section>
   );
 }
 
