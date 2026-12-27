@@ -13,6 +13,7 @@ const QUICK = [
 const RESOURCES = [
 	{ label: 'Documentation', href: '/docs' },
 	{ label: 'Current status', href: '/docs#current-status' },
+	{ label: 'Project score', href: '/score' },
 	{ label: 'Source code', href: 'https://github.com/BabyPulmo/babypulmo' },
 ];
 
